@@ -1,0 +1,128 @@
+{
+  "schemaVersion": "1.0",
+  "generatedAt": "2026-12-22T00:55:18.644515Z",
+  "repository": "kjnowicki/kjnowicki-site",
+  "commitSha": "d876c1cb7e6a2901ffa5408a199b1634274af7d8",
+  "owner": "Krzysztof Nowicki",
+  "role": "QA Tech Lead, problem solver",
+  "siteMap": [
+    {
+      "path": "about",
+      "section": "About me",
+      "description": "Background, QA philosophy, problem-solving principles, and core toolbox."
+    },
+    {
+      "path": "career",
+      "section": "Career",
+      "description": "Interactive CV timeline across QA Engineering, Automation, and QA Tech Leadership."
+    },
+    {
+      "path": "projects",
+      "section": "Projects",
+      "description": "Selected QA engineering tools and platforms with dedicated subpages."
+    },
+    {
+      "path": "projects/sentinel-qa-platform",
+      "section": "Projects",
+      "description": "Unified quality gate dashboard aggregating E2E, contract, and performance signals."
+    },
+    {
+      "path": "projects/flaky-test-radar",
+      "section": "Projects",
+      "description": "CLI and GitHub Action fingerprinting nondeterministic tests and tracking stability SLOs."
+    },
+    {
+      "path": "projects/api-contract-guardian",
+      "section": "Projects",
+      "description": "OpenAPI diffing and consumer-driven contract verifier preventing breaking changes."
+    },
+    {
+      "path": "projects/kjnowicki-site",
+      "section": "Projects",
+      "description": "Flutter Web personal site with radial section theming and chat knowledge base."
+    },
+    {
+      "path": "articles",
+      "section": "Articles",
+      "description": "Technical articles and essays on quality engineering."
+    },
+    {
+      "path": "articles/taming-flaky-e2e-suites",
+      "section": "Articles",
+      "description": "Practical framework for classifying nondeterminism and setting quarantine SLAs."
+    },
+    {
+      "path": "articles/qa-tech-lead-playbook",
+      "section": "Articles",
+      "description": "Shifting quality upstream through architecture reviews, risk-based testing, and metrics."
+    },
+    {
+      "path": "articles/shift-left-without-burnout",
+      "section": "Articles",
+      "description": "Balancing developer-owned automation with specialized exploratory testing."
+    },
+    {
+      "path": "articles/observability-in-test-pipelines",
+      "section": "Articles",
+      "description": "Applying traces, structured logs, and SLOs to CI/CD test infrastructure."
+    },
+    {
+      "path": "history",
+      "section": "History",
+      "description": "Recent updates about this website, talks, milestones, and personal news."
+    }
+  ],
+  "history": [
+    {
+      "id": "2026-12-22-site-launch",
+      "date": "2026-12-22",
+      "category": "Site Update",
+      "title": "Initialized new Flutter Web personal site & interactive chat shell",
+      "summary": "Launched the new dark-theme concept with radial subpage lighting, semicircular 4-section navigation, and query-assisted chat.",
+      "details": "Rebuilt kjnowicki.dev from scratch in Flutter Web. Added the persistent bottom navigation fan (About me, Career, Projects, Articles), subpage link preview tooltips in chat responses, and a GitHub Actions pipeline to sync site updates into the external knowledge base.",
+      "relatedPath": "projects/kjnowicki-site"
+    },
+    {
+      "id": "2026-11-14-flaky-article",
+      "date": "2026-11-14",
+      "category": "Personal",
+      "title": "Published guide on taming flaky E2E test suites",
+      "summary": "Wrote up the 48-hour quarantine model and first-attempt reliability tracking used across our release pipelines.",
+      "details": "After mentoring three product squads through CI reliability turnarounds this autumn, I distilled the exact practices that stuck into a concise field guide.",
+      "relatedPath": "articles/taming-flaky-e2e-suites"
+    },
+    {
+      "id": "2026-10-03-sentinel-v2",
+      "date": "2026-10-03",
+      "category": "Milestone",
+      "title": "Sentinel QA Platform v2.0 rolled out to 14 microservices",
+      "summary": "Introduced live OpenTelemetry trace correlation and automated release readiness scoring.",
+      "details": "Release sign-off dropped to under 20 minutes and cross-team incident triage now jumps straight from a failing assertion to the exact backend span.",
+      "relatedPath": "projects/sentinel-qa-platform"
+    },
+    {
+      "id": "2026-08-18-qa-conference-talk",
+      "date": "2026-08-18",
+      "category": "Personal",
+      "title": "Spoke at Quality Engineering Summit on pragmatic QA leadership",
+      "summary": "Shared lessons on coaching engineering teams, risk-based testing, and staying calm during high-stakes releases.",
+      "details": "Presented live demos of contract verification and flakiness budgeting, followed by a Q&A on growing from Senior QA Engineer to QA Tech Lead.",
+      "relatedPath": "articles/qa-tech-lead-playbook"
+    },
+    {
+      "id": "2026-05-10-kb-pipeline-design",
+      "date": "2026-05-10",
+      "category": "Site Update",
+      "title": "Designed automated Knowledge Base sync workflow for this site",
+      "summary": "Defined how repository history and site content compile into a structured knowledge snapshot for the chat backend.",
+      "details": "Every time History entries, projects, or articles change on main, GitHub Actions packages a normalized JSON knowledge base and syncs it to the external Q&A service."
+    }
+  ],
+  "recentCommits": [
+    {
+      "sha": "d876c1cb7e6a2901ffa5408a199b1634274af7d8",
+      "date": "2025-03-22T20:01:40+01:00",
+      "message": "Initial commit"
+    }
+  ]
+}

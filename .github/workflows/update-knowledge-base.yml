@@ -1,0 +1,56 @@
+name: Update Website Knowledge Base
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'content/**'
+      - 'lib/data/**'
+      - 'lib/pages/**'
+      - 'tool/sync_knowledge_base.dart'
+      - '.github/workflows/update-knowledge-base.yml'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Build knowledge_base.json without pushing to external KB API'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  sync-knowledge-base:
+    name: Build & sync site knowledge base
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository (with commit history)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 25
+
+      - name: Setup Dart SDK
+        uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+
+      - name: Build and sync knowledge base payload
+        env:
+          KB_API_URL: ${{ secrets.KB_API_URL }}
+          KB_API_KEY: ${{ secrets.KB_API_KEY }}
+        run: |
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            dart run tool/sync_knowledge_base.dart --dry-run
+          else
+            dart run tool/sync_knowledge_base.dart --push
+          fi
+
+      - name: Upload generated knowledge base snapshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-knowledge-base
+          path: content/knowledge_base.json
+          retention-days: 30
