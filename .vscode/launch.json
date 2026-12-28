@@ -1,0 +1,56 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "kjnowicki-site (Chrome - Debug)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "deviceId": "chrome",
+      "args": [
+        "--web-port",
+        "8080"
+      ]
+    },
+    {
+      "name": "kjnowicki-site (Chrome - Release)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "deviceId": "chrome",
+      "flutterMode": "release",
+      "args": [
+        "--web-port",
+        "8080"
+      ]
+    },
+    {
+      "name": "kjnowicki-site (Chrome - External Chat API)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "deviceId": "chrome",
+      "args": [
+        "--web-port",
+        "8080",
+        "--dart-define=CHAT_API_URL=${input:chatApiUrl}",
+        "--dart-define=CHAT_API_KEY=${input:chatApiKey}"
+      ]
+    }
+  ],
+  "inputs": [
+    {
+      "id": "chatApiUrl",
+      "type": "promptString",
+      "description": "External Chat API endpoint URL (leave empty to use mock responses)",
+      "default": ""
+    },
+    {
+      "id": "chatApiKey",
+      "type": "promptString",
+      "description": "Optional Bearer API key for the Chat API",
+      "default": "",
+      "password": true
+    }
+  ]
+}
