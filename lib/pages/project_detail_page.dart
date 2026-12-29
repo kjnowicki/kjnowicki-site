@@ -23,6 +23,7 @@ class ProjectDetailPage extends StatelessWidget {
     if (project == null) {
       return SectionPageFrame(
         section: SiteSection.projects,
+        breadcrumbLeaf: slug.isEmpty ? 'Not found' : slug,
         title: 'Project not found',
         subtitle: 'No project matches "projects/$slug".',
         children: [
@@ -37,15 +38,7 @@ class ProjectDetailPage extends StatelessWidget {
 
     return SectionPageFrame(
       section: SiteSection.projects,
-      leadingAction: TextButton.icon(
-        onPressed: () => context.go('/projects'),
-        style: TextButton.styleFrom(
-          foregroundColor: AppColors.textSecondary,
-          padding: EdgeInsets.zero,
-        ),
-        icon: const Icon(Icons.arrow_back_rounded, size: 18),
-        label: const Text('All Projects'),
-      ),
+      breadcrumbLeaf: project.title,
       title: project.title,
       subtitle: project.shortDescription,
       children: [

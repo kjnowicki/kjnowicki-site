@@ -5,6 +5,7 @@ import 'package:kjnowicki_site/app.dart';
 import 'package:kjnowicki_site/data/site_content_repository.dart';
 import 'package:kjnowicki_site/router/app_router.dart';
 import 'package:kjnowicki_site/widgets/bottom_nav_fan.dart';
+import 'package:kjnowicki_site/widgets/section_page_frame.dart';
 
 void main() {
   late SiteContentRepository realContent;
@@ -142,15 +143,32 @@ void main() {
     );
     expect(homeOpacity.opacity, 1.0);
 
-    // Navigate into PredictBall detail subpage and verify Markdown + Live Site button
+    // Navigate into PredictBall detail subpage and verify Breadcrumbs + Markdown + Live Site button
     await tester.tap(find.text('PredictBall'));
     await tester.pumpAndSettle();
     expect(
       router.routeInformationProvider.value.uri.path,
       '/projects/predictball',
     );
+    expect(find.byKey(SectionPageFrame.breadcrumbHomeKey), findsOneWidget);
+    expect(find.byKey(SectionPageFrame.breadcrumbSectionKey), findsOneWidget);
+    // Both breadcrumb leaf and main page title render PredictBall
+    expect(find.text('PredictBall'), findsNWidgets(2));
+    // Redundant pill badge and separate back button are gone
+    expect(find.text('PROJECTS'), findsNothing);
+    expect(find.text('All Projects'), findsNothing);
     expect(find.text('Live Site'), findsOneWidget);
     expect(find.text('Full-Lifecycle Engineering & Quality Gates'), findsOneWidget);
+
+    // Clicking the underlined Projects breadcrumb returns to /projects
+    await tester.tap(find.byKey(SectionPageFrame.breadcrumbSectionKey));
+    await tester.pumpAndSettle();
+    expect(router.routeInformationProvider.value.uri.path, '/projects');
+
+    // Clicking the Home icon breadcrumb returns to /
+    await tester.tap(find.byKey(SectionPageFrame.breadcrumbHomeKey));
+    await tester.pumpAndSettle();
+    expect(router.routeInformationProvider.value.uri.path, '/');
 
     // Career page renders IBM role, Education, and Certifications
     router.go('/career');

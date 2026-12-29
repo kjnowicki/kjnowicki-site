@@ -21,6 +21,7 @@ class ArticleDetailPage extends StatelessWidget {
     if (article == null) {
       return SectionPageFrame(
         section: SiteSection.articles,
+        breadcrumbLeaf: slug.isEmpty ? 'Not found' : slug,
         title: 'Article not found',
         subtitle: 'No article matches "articles/$slug".',
         children: [
@@ -36,15 +37,7 @@ class ArticleDetailPage extends StatelessWidget {
     return SectionPageFrame(
       section: SiteSection.articles,
       maxWidth: 820,
-      leadingAction: TextButton.icon(
-        onPressed: () => context.go('/articles'),
-        style: TextButton.styleFrom(
-          foregroundColor: AppColors.textSecondary,
-          padding: EdgeInsets.zero,
-        ),
-        icon: const Icon(Icons.arrow_back_rounded, size: 18),
-        label: const Text('All Articles'),
-      ),
+      breadcrumbLeaf: article.title,
       title: article.title,
       subtitle: '${article.publishedDate}  •  ${article.readTime}',
       children: [
