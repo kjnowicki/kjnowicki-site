@@ -1,8 +1,10 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kjnowicki_site/app.dart';
 import 'package:kjnowicki_site/data/site_content_repository.dart';
 import 'package:kjnowicki_site/router/app_router.dart';
+import 'package:kjnowicki_site/widgets/bottom_nav_fan.dart';
 
 void main() {
   late SiteContentRepository realContent;
@@ -110,13 +112,16 @@ void main() {
     await tester.pumpAndSettle();
 
     // Tap bottom semicircle hub to expand navigation
-    await tester.tap(find.byTooltip('Explore sections'));
+    await tester.tap(find.byKey(BottomNavFan.hubKey));
     await tester.pumpAndSettle();
 
     expect(find.text('About me'), findsWidgets);
     expect(find.text('Career'), findsWidgets);
     expect(find.text('Projects'), findsWidgets);
     expect(find.text('Articles'), findsWidgets);
+    expect(find.byKey(BottomNavFan.homeIconKey), findsOneWidget);
+    // Redundant collapse tooltip has been removed
+    expect(find.byTooltip('Click to collapse navigation'), findsNothing);
 
     // Navigate to Projects and verify all 5 real projects exist
     await tester.tap(find.text('Projects').last);
@@ -230,5 +235,79 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(realContent.profile.ownerName), findsOneWidget);
     expect(find.text(realContent.historyData.title), findsNothing);
+  });
+
+  testWidgets(
+      'BottomNavFan expands only on semicircle hover, hides floating Home when expanded, and runs/stops idle animation',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final router = createAppRouter(initialLocation: '/career');
+    await tester.pumpWidget(KjNowickiApp(content: realContent, router: router));
+    await tester.pumpAndSettle();
+
+    // Floating Home button is visible on /career when nav is collapsed
+    AnimatedOpacity floatingHomeOpacity() => tester.widget<AnimatedOpacity>(
+          find.ancestor(
+            of: find.text('Home'),
+            matching: find.byType(AnimatedOpacity),
+          ),
+        );
+    expect(floatingHomeOpacity().opacity, 1.0);
+
+    // 1. Hovering to the left/right of the semicircle (old bug zone) must NOT expand nav
+    final hubCenter = tester.getCenter(find.byKey(BottomNavFan.hubKey));
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: Offset(hubCenter.dx - 110, hubCenter.dy));
+    await tester.pumpAndSettle();
+    expect(find.byKey(BottomNavFan.homeIconKey), findsNothing);
+    expect(floatingHomeOpacity().opacity, 1.0);
+
+    // 2. Idle animation triggers after 5s when unhovered & collapsed
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pump(const Duration(milliseconds: 500));
+    final hubTransformMidIdle = tester.widget<Transform>(
+      find.descendant(
+        of: find.byKey(BottomNavFan.hubKey),
+        matching: find.byType(Transform),
+      ),
+    );
+    expect(hubTransformMidIdle.transform.getMaxScaleOnAxis(), greaterThan(1.0));
+
+    // 3. Hovering inside the semicircle stops idle pulse, expands nav, and hides floating Home
+    await mouse.moveTo(Offset(hubCenter.dx, hubCenter.dy + 4));
+    await tester.pumpAndSettle();
+    expect(find.byKey(BottomNavFan.homeIconKey), findsOneWidget);
+    expect(floatingHomeOpacity().opacity, 0.0);
+
+    // Idle scale resets back to 1.0 immediately on hover
+    final hubTransformHovered = tester.widget<Transform>(
+      find.descendant(
+        of: find.byKey(BottomNavFan.hubKey),
+        matching: find.byType(Transform),
+      ),
+    );
+    expect(
+      hubTransformHovered.transform.getMaxScaleOnAxis(),
+      closeTo(1.0, 0.001),
+    );
+
+    // 4. Moving cursor out collapses nav and reveals bottom-right Home button again
+    await mouse.moveTo(const Offset(20, 20));
+    await tester.pumpAndSettle();
+    expect(find.byKey(BottomNavFan.homeIconKey), findsNothing);
+    expect(floatingHomeOpacity().opacity, 1.0);
+
+    // 5. Re-open via semicircle hover and click top-center Home icon to navigate home
+    await mouse.moveTo(Offset(hubCenter.dx, hubCenter.dy + 4));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(BottomNavFan.homeIconKey));
+    await tester.pumpAndSettle();
+    expect(router.routeInformationProvider.value.uri.path, '/');
+
+    await mouse.removePointer();
   });
 }

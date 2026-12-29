@@ -8,8 +8,9 @@ import 'home_floating_button.dart';
 /// Persistent application shell shared across all routes:
 /// - Smoothly transitions the ambient radial glow color per section
 /// - Keeps the expandable BottomNavFan permanently accessible on every page
-/// - Displays the Home button in the bottom-right on all non-home pages
-class AppShell extends StatelessWidget {
+/// - Displays the bottom-right Home button on non-home pages, hiding it while
+///   BottomNavFan is expanded (where Home is available in the top-center row)
+class AppShell extends StatefulWidget {
   const AppShell({
     super.key,
     required this.location,
@@ -20,8 +21,15 @@ class AppShell extends StatelessWidget {
   final Widget child;
 
   @override
+  State<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends State<AppShell> {
+  bool _navExpanded = false;
+
+  @override
   Widget build(BuildContext context) {
-    final section = SiteSectionStyle.fromLocation(location);
+    final section = SiteSectionStyle.fromLocation(widget.location);
     final isHome = section == SiteSection.home;
 
     return Scaffold(
@@ -33,15 +41,15 @@ class AppShell extends StatelessWidget {
             children: [
               // Active route page content
               Positioned.fill(
-                child: child,
+                child: widget.child,
               ),
 
-              // Bottom-right Home button (visible only outside Home)
+              // Bottom-right Home button (visible outside Home & only when nav fan is collapsed)
               Positioned(
                 right: 20,
                 bottom: 18,
                 child: HomeFloatingButton(
-                  visible: !isHome,
+                  visible: !isHome && !_navExpanded,
                   onPressed: () => context.go('/'),
                 ),
               ),
@@ -52,6 +60,11 @@ class AppShell extends StatelessWidget {
                 child: BottomNavFan(
                   currentSection: section,
                   onSelectSection: (target) => context.go(target.routePath),
+                  onExpandedChanged: (expanded) {
+                    if (_navExpanded != expanded) {
+                      setState(() => _navExpanded = expanded);
+                    }
+                  },
                 ),
               ),
             ],
