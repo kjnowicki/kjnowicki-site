@@ -231,17 +231,19 @@ class SiteContentRepository {
     ];
 
     final query = input.trim().toLowerCase();
-    if (query.isEmpty) {
+    final tokens = query
+        .split(RegExp(r'\s+'))
+        .where((t) => t.length >= 2)
+        .toList();
+
+    // Require at least 2 characters before matching so single letters like "a"
+    // do not produce noisy matches (while short acronyms like "cv" still match).
+    if (query.length < 2 || tokens.isEmpty) {
       return (
         items: generalOrder.take(count).toList(),
         matchedCount: 0,
       );
     }
-
-    final tokens = query
-        .split(RegExp(r'\s+'))
-        .where((t) => t.isNotEmpty)
-        .toList();
 
     final scored = <(PredefinedQuery, int)>[];
     for (final item in available) {

@@ -1,8 +1,8 @@
 {
   "schemaVersion": "2.0",
-  "generatedAt": "2026-12-29T10:26:40.415412Z",
+  "generatedAt": "2026-12-29T12:28:27.307408Z",
   "repository": "kjnowicki/kjnowicki-site",
-  "commitSha": "17378399208ceeba521899d3f15c2e213bcd7455",
+  "commitSha": "955810162f3b8f29f3ee5a54b3f36aa38de71109",
   "owner": "Krzysztof Nowicki",
   "role": "QA Tech Lead, problem solver",
   "availableTags": [
@@ -226,7 +226,7 @@
       "section": "about",
       "title": "About Krzysztof Nowicki",
       "summary": "QA Tech Lead at IBM & builder at heart — focused on framework architecture, whole-team quality, and shipping real software from idea to production.",
-      "body": "My path started in full-stack development (C#/.NET) and AGH University studies in Informatics, Econometrics, and Cybersecurity, before growing into QA engineering, performance testing, and QA Technical Leadership. I see quality as a whole-team engineering property—not an afterthought patched around whatever architecture gets handed over.\n\nHighlights:\n- QA Technical Leadership means partnering closely with developers and DevOps on application testability, test environments, data preparation, mocks, and shared delivery architecture.\n- Strong believers in structured knowledge bases: clear shared context accelerates both humans and AI tools across test design, implementation, and debugging.\n- Hands-on framework architect experienced in overhauling constrained stacks—from JUnit 4 -> JUnit 5 custom TestEngine parallelization and Playwright lifecycles to Selenium DriverDecorators and JMeter pipelines.\n- Outside work, I build end-to-end apps across Go, Angular, Python, Flutter, and Unity to live the full lifecycle—UX, store reviews, CI/CD, E2E gates, security, and cost-efficiency.\n\nTest Automation & Frameworks: Java (17+) & Playwright, JUnit 5 (Custom TestEngine) & TestNG, Playwright (TypeScript) & POM / Steps Architecture, Selenium WebDriver & DriverDecorator, Python & PyTest, Allure & ExtentReports\n\nPerformance, API & Quality Engineering: JMeter & BlazeMeter, Lighthouse & WebPageTest, Postman & API Testing, Testability & Environment Architecture, Agile Technical Testing (4x ISTQB)\n\nFull-Stack & DevOps / CI-CD: GitHub Actions, GitLab CI, Azure DevOps, TeamCity, Docker & Docker Compose, Go & Java Spring, Angular (TypeScript) & Flutter Web (Dart), Azure (Databricks, Data Factory, Storage), MongoDB, SQL, Kibana, Grafana, Tailscale\n\nLanguages: Polish — Native, English — Fluent (C1 Business), German — Basic (B1)\n\nWorking Principle: \"Enable engineers to take initiative, keep quality fundamentals rock-solid, stay pragmatic when shipping matters, and treat every failed PoC as a step forward.\"",
+      "body": "My path started in full-stack development (C#/.NET) and AGH University studies in Informatics, Econometrics, and Cybersecurity, before growing into QA engineering, performance testing, and QA Technical Leadership. I see quality as a whole-team engineering property—not an afterthought patched around whatever architecture gets handed over.\n\nTest Automation & Frameworks: Java (17+) & Playwright, JUnit 5 (Custom TestEngine) & TestNG, Playwright (TypeScript) & POM / Steps Architecture, Selenium WebDriver & DriverDecorator, Python & PyTest, Allure & ExtentReports\n\nPerformance, API & Quality Engineering: JMeter & BlazeMeter, Lighthouse & WebPageTest, Postman & API Testing, Testability & Environment Architecture, Agile Technical Testing (4x ISTQB)\n\nFull-Stack & DevOps / CI-CD: GitHub Actions, GitLab CI, Azure DevOps, TeamCity, Docker & Docker Compose, Go & Java Spring, Angular (TypeScript) & Flutter Web (Dart), Azure (Databricks, Data Factory, Storage), MongoDB, SQL, Kibana, Grafana, Tailscale\n\nLanguages: Polish — Native, English — Fluent (C1 Business), German — Basic (B1)\n\nWorking Principle: \"Enable engineers to take initiative, keep quality fundamentals rock-solid, stay pragmatic when shipping matters, and treat every failed PoC as a step forward.\"",
       "tags": [
         "about",
         "agile technical testing (4x istqb)",
@@ -715,6 +715,11 @@
     }
   ],
   "recentCommits": [
+    {
+      "sha": "955810162f3b8f29f3ee5a54b3f36aa38de71109",
+      "date": "2026-12-29T13:27:34+01:00",
+      "message": "Fix chat re-expand scroll, duplicate KB headers, fixed suggestion counts, and clickable links"
+    },
     {
       "sha": "17378399208ceeba521899d3f15c2e213bcd7455",
       "date": "2026-12-29T11:24:56+01:00",

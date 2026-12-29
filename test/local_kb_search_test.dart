@@ -60,6 +60,15 @@ void main() {
       final expandedMatch = content.suggestQueriesWithMeta('ibm', count: 3);
       expect(expandedMatch.items.length, 3);
       expect(expandedMatch.items.first.question, contains('IBM'));
+
+      // Single-character input must NOT match; 2-character acronyms like "cv" MUST match
+      final singleChar = content.suggestQueriesWithMeta('a', count: 5);
+      expect(singleChar.matchedCount, 0);
+      expect(singleChar.items.length, 5);
+
+      final twoChar = content.suggestQueriesWithMeta('cv', count: 5);
+      expect(twoChar.matchedCount, greaterThan(0));
+      expect(twoChar.items.first.question, contains('CV'));
     });
 
     test('returns real pressure perspective when asked about working under pressure',

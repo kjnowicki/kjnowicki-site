@@ -230,7 +230,8 @@ class _ChatBoxState extends State<ChatBox> {
   }
 
   Widget _buildCompactChat() {
-    final hasInput = _inputController.text.trim().isNotEmpty;
+    final trimmedInput = _inputController.text.trim();
+    final showMatchStatus = trimmedInput.length >= 2;
 
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 680),
@@ -299,7 +300,7 @@ class _ChatBoxState extends State<ChatBox> {
                         ),
                       ),
                       const Spacer(),
-                      if (hasInput)
+                      if (showMatchStatus)
                         Text(
                           _matchedCount > 0
                               ? '$_matchedCount matched'
@@ -336,7 +337,7 @@ class _ChatBoxState extends State<ChatBox> {
 
   Widget _buildExpandedChat() {
     final showTypingSuggestions =
-        _inputController.text.trim().isNotEmpty &&
+        _inputController.text.trim().length >= 2 &&
             _expandedSuggestions.isNotEmpty;
     final hasExternal = _apiService?.hasExternalEndpoint ?? false;
 

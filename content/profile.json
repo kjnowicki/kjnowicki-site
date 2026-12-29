@@ -8,12 +8,7 @@
     "subtitle": "QA Tech Lead at IBM & builder at heart — focused on framework architecture, whole-team quality, and shipping real software from idea to production.",
     "heading": "Beyond Traditional Testing",
     "intro": "My path started in full-stack development (C#/.NET) and AGH University studies in Informatics, Econometrics, and Cybersecurity, before growing into QA engineering, performance testing, and QA Technical Leadership. I see quality as a whole-team engineering property—not an afterthought patched around whatever architecture gets handed over.",
-    "highlights": [
-      "QA Technical Leadership means partnering closely with developers and DevOps on application testability, test environments, data preparation, mocks, and shared delivery architecture.",
-      "Strong believers in structured knowledge bases: clear shared context accelerates both humans and AI tools across test design, implementation, and debugging.",
-      "Hands-on framework architect experienced in overhauling constrained stacks—from JUnit 4 -> JUnit 5 custom TestEngine parallelization and Playwright lifecycles to Selenium DriverDecorators and JMeter pipelines.",
-      "Outside work, I build end-to-end apps across Go, Angular, Python, Flutter, and Unity to live the full lifecycle—UX, store reviews, CI/CD, E2E gates, security, and cost-efficiency."
-    ],
+    "highlights": [],
     "perspectives": [
       {
         "id": "qa-leadership",

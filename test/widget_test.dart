@@ -181,13 +181,17 @@ void main() {
       findsOneWidget,
     );
 
-    // About page renders real interview-backed perspectives
+    // About page renders clickable Table of Contents and zero plural typo
     router.go('/about');
     await tester.pumpAndSettle();
-    expect(find.text('How I Work & What Drives Me'), findsOneWidget);
+    expect(find.text('On this page'), findsOneWidget);
+    expect(find.byKey(const Key('about_toc_under-pressure')), findsOneWidget);
+    expect(find.textContaining('Strong believers'), findsNothing);
+    await tester.tap(find.byKey(const Key('about_toc_under-pressure')));
+    await tester.pumpAndSettle();
     expect(
       find.text('Navigating Constraints & High-Pressure Delivery'),
-      findsOneWidget,
+      findsNWidgets(2), // TOC link + section card heading
     );
 
     // Articles page shows honest empty state when articles.json is empty
@@ -233,6 +237,26 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(realContent.historyData.title), findsOneWidget);
     expect(find.text(realContent.profile.ownerName), findsNothing);
+
+    // History defaults to Milestone + Personal subset (Site Update entries hidden until toggled)
+    expect(find.text('Joined IBM as QA Tech Lead'), findsOneWidget);
+    expect(
+      find.text('Earned ISTQB Advanced Level Agile Technical Tester certification'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Initialized new Flutter Web personal site & interactive chat shell'),
+      findsNothing,
+    );
+
+    // Toggling Site Update adds it to the active subset alongside Milestone + Personal
+    await tester.tap(find.byKey(const Key('history_filter_Site Update')));
+    await tester.pumpAndSettle();
+    expect(find.text('Joined IBM as QA Tech Lead'), findsOneWidget);
+    expect(
+      find.text('Initialized new Flutter Web personal site & interactive chat shell'),
+      findsOneWidget,
+    );
 
     // Navigate History -> Home via bottom-right Home button and verify zero overlap
     await tester.tap(find.text('Home'));
