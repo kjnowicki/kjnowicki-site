@@ -1,0 +1,41 @@
+{
+  "modalTitle": "External Links",
+  "modalSubtitle": "Profiles, contact, and live projects",
+  "links": [
+    {
+      "title": "GitHub",
+      "subtitle": "Open-source repositories, automation frameworks & side projects",
+      "url": "https://github.com/kjnowicki",
+      "icon": "code",
+      "category": "Code"
+    },
+    {
+      "title": "LinkedIn",
+      "subtitle": "Professional profile, career history & QA leadership",
+      "url": "https://www.linkedin.com/in/nowicki-krzysztof-jan/",
+      "icon": "work",
+      "category": "Network"
+    },
+    {
+      "title": "Email",
+      "subtitle": "testerkrzychu@gmail.com — direct contact",
+      "url": "mailto:testerkrzychu@gmail.com",
+      "icon": "mail",
+      "category": "Direct"
+    },
+    {
+      "title": "PredictBall",
+      "subtitle": "Live football prediction web app (Go + Angular + Playwright E2E)",
+      "url": "https://predict-ball.eu/",
+      "icon": "globe",
+      "category": "Live App"
+    },
+    {
+      "title": "Snowball — LoL Challenges",
+      "subtitle": "Published Overwolf desktop app for League of Legends challenges",
+      "url": "https://www.overwolf.com/app/krzysztof_nowicki-snowball",
+      "icon": "globe",
+      "category": "Live App"
+    }
+  ]
+}

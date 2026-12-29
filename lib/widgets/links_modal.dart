@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../data/mock_site_data.dart';
+import '../data/site_content_scope.dart';
 import '../models/site_models.dart';
 import '../theme/app_theme.dart';
 
 /// Modal dialog opened by the "LINKS" button on the Home page, listing
-/// 3rd-party profiles and external pages.
+/// verified 3rd-party profiles and external pages from `content/links.json`.
 class LinksModal extends StatelessWidget {
   const LinksModal({super.key});
 
@@ -37,6 +37,8 @@ class LinksModal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final linksData = SiteContentScope.of(context).linksDirectory;
+
     return Dialog(
       insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       backgroundColor: AppColors.surface,
@@ -68,26 +70,28 @@ class LinksModal extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'External Links',
-                          style: TextStyle(
+                          linksData.modalTitle,
+                          style: const TextStyle(
                             fontSize: 19,
                             fontWeight: FontWeight.w600,
                             color: AppColors.textPrimary,
                           ),
                         ),
-                        SizedBox(height: 2),
-                        Text(
-                          'Find Krzysztof across the web',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: AppColors.textMuted,
+                        if (linksData.modalSubtitle.isNotEmpty) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            linksData.modalSubtitle,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: AppColors.textMuted,
+                            ),
                           ),
-                        ),
+                        ],
                       ],
                     ),
                   ),
@@ -104,23 +108,35 @@ class LinksModal extends StatelessWidget {
               const SizedBox(height: 16),
               const Divider(height: 1, color: AppColors.borderSubtle),
               const SizedBox(height: 14),
-              Flexible(
-                child: SingleChildScrollView(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      for (final link in MockSiteData.externalLinks)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 10),
-                          child: _ExternalLinkTile(
-                            item: link,
-                            onTap: () => _openExternal(context, link.url),
+              if (linksData.links.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 12),
+                  child: Text(
+                    'No external links published yet.',
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                )
+              else
+                Flexible(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (final link in linksData.links)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 10),
+                            child: _ExternalLinkTile(
+                              item: link,
+                              onTap: () => _openExternal(context, link.url),
+                            ),
                           ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-              ),
             ],
           ),
         ),
@@ -162,9 +178,7 @@ class _ExternalLinkTileState extends State<_ExternalLinkTile> {
                 : AppColors.background.withValues(alpha: 0.7),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: _hovered
-                  ? AppColors.borderBright
-                  : AppColors.borderSubtle,
+              color: _hovered ? AppColors.borderBright : AppColors.borderSubtle,
             ),
           ),
           child: Row(
@@ -176,50 +190,52 @@ class _ExternalLinkTileState extends State<_ExternalLinkTile> {
               ),
               const SizedBox(width: 14),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Text(
-                          widget.item.title,
-                          style: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 7,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.surface,
-                            borderRadius: BorderRadius.circular(6),
-                            border: Border.all(color: AppColors.borderSubtle),
-                          ),
-                          child: Text(
-                            widget.item.category,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(
+                            widget.item.title,
                             style: const TextStyle(
-                              fontSize: 11,
-                              color: AppColors.textMuted,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textPrimary,
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      widget.item.subtitle,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        color: AppColors.textSecondary,
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.surface,
+                              borderRadius: BorderRadius.circular(6),
+                              border: Border.all(color: AppColors.borderSubtle),
+                            ),
+                            child: Text(
+                              widget.item.category,
+                              style: const TextStyle(
+                                fontSize: 11,
+                                color: AppColors.textMuted,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                  ],
-                ),
+                      const SizedBox(height: 3),
+                      Text(
+                        widget.item.subtitle,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
               ),
               const SizedBox(width: 8),
               Icon(

@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'data/site_content_repository.dart';
+import 'data/site_content_scope.dart';
 import 'router/app_router.dart';
 import 'theme/app_theme.dart';
 
 class KjNowickiApp extends StatefulWidget {
   const KjNowickiApp({
     super.key,
+    required this.content,
     this.router,
   });
 
+  final SiteContentRepository content;
   final GoRouter? router;
 
   @override
@@ -28,11 +32,14 @@ class _KjNowickiAppState extends State<KjNowickiApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(
-      title: 'Krzysztof Nowicki — QA Tech Lead',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.build(),
-      routerConfig: _router,
+    return SiteContentScope(
+      content: widget.content,
+      child: MaterialApp.router(
+        title: widget.content.profile.siteTitle,
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.build(),
+        routerConfig: _router,
+      ),
     );
   }
 }

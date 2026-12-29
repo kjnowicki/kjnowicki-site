@@ -1,0 +1,127 @@
+{
+  "title": "Projects",
+  "subtitle": "Real production apps, bots, games, and web engineering experiments — all built to experience the full software lifecycle from design and testing to release.",
+  "emptyMessage": "No public projects are listed yet.",
+  "projects": [
+    {
+      "slug": "predictball",
+      "title": "PredictBall",
+      "shortDescription": "Live football match prediction web app built with a Go backend and Angular 20 frontend, backed by a full GitHub Actions CI/CD and Playwright PR E2E pipeline.",
+      "status": "Live",
+      "year": "2025 — 2026",
+      "techStack": [
+        "Go",
+        "Angular 20",
+        "TypeScript",
+        "Playwright",
+        "Docker",
+        "GitHub Actions",
+        "Tailscale"
+      ],
+      "highlights": [
+        "Full end-to-end delivery pipeline: automated unit tests, nightly test-environment deploys, and automated production deployment (UI via FTP + Go API on Hetzner).",
+        "Dedicated Playwright + TypeScript E2E suite (PredictBallTests) triggered directly from Pull Requests via /test <tailscale-url> comments.",
+        "Offline mock Docker mode allows full local and test-environment verification without consuming external Football-Data API quotas."
+      ],
+      "overview": "PredictBall is my first standalone global web application—combining a Go HTTP API and an Angular 20 UI with private leagues, match predictions, and Discord integration. More than just a web app, it brings together years of professional QA and automation experience into a stress-free, fully tested release lifecycle.",
+      "architectureNotes": "Separates the Go 1.26 HTTP API (api/) and Angular 20 SPA (ui/predictball/), supported by a dedicated E2E repository (PredictBallTests) using Page Object Models, shared storageState authentication, and sibling-branch PR verification over Tailscale.",
+      "markdownFile": "content/projects/predictball.md",
+      "repoUrl": "https://github.com/kjnowicki/PredictBall",
+      "liveUrl": "https://predict-ball.eu/"
+    },
+    {
+      "slug": "snowball-lol-challenges",
+      "title": "Snowball — LoL Challenges",
+      "shortDescription": "Published Overwolf desktop application helping League of Legends players browse, track, and progress through in-game challenges with clearer views and tips.",
+      "status": "Live",
+      "year": "2024 — 2026",
+      "techStack": [
+        "Angular 19",
+        "TypeScript",
+        "Overwolf API",
+        "League of Legends API",
+        "Angular Material",
+        "RxJS"
+      ],
+      "highlights": [
+        "Published and live on the official Overwolf App Store after working directly with Overwolf representatives and their QA review team.",
+        "Surfaces League of Legends challenge progress and practical progression tips that aren't presented clearly out of the box in the game client.",
+        "Built end-to-end from API exploration and feature design to packaging and store compliance."
+      ],
+      "overview": "Born from playing League of Legends and wanting a clearer way to track specific stats and challenge progression, Snowball was my deep dive into building, certifying, and releasing a desktop game companion app on the Overwolf platform.",
+      "architectureNotes": "Angular 19 + Angular Material frontend integrated with @overwolf/overwolf-api-ts and League of Legends APIs, structured around Overwolf's app manifest and store guidelines.",
+      "markdownFile": "content/projects/snowball-lol-challenges.md",
+      "repoUrl": "https://github.com/kjnowicki/Snowball---LoL-Challenges",
+      "liveUrl": "https://www.overwolf.com/app/krzysztof_nowicki-snowball"
+    },
+    {
+      "slug": "membedder",
+      "title": "Membedder",
+      "shortDescription": "Containerized Python Discord bot that reliably downloads and embeds media from Instagram, X/Twitter, Reddit, and Facebook—with interactive carousels and yearly summaries.",
+      "status": "Active",
+      "year": "2025 — 2026",
+      "techStack": [
+        "Python 3.11",
+        "discord.py",
+        "Docker",
+        "ffmpeg",
+        "GitHub Actions"
+      ],
+      "highlights": [
+        "Handles multi-platform media extraction across Instagram, X/Twitter, Reddit, and Facebook where native Discord embeds routinely break.",
+        "Supports interactive carousel expansion buttons, timed embed tracking/cleanup, and channel/thread yearly summary generation.",
+        "Automated GitHub Actions CI/CD builds and deploys the containerized bot directly to my server."
+      ],
+      "overview": "Started out of everyday frustration with broken social media embeds in Discord—and became my first production-deployed Python service with a full containerized CI/CD deployment pipeline.",
+      "architectureNotes": "Python 3.11 + discord.py bot packaged with ffmpeg in Docker Compose, modularized into platform handlers (sites/), dynamic Discord UI views (carousel.py), embed lifecycle tracking (tracker.py), and summary analytics (summary.py).",
+      "markdownFile": "content/projects/membedder.md",
+      "repoUrl": "https://github.com/kjnowicki/Membedder"
+    },
+    {
+      "slug": "intergalactic-ninja",
+      "title": "Intergalactic Ninja",
+      "shortDescription": "Unity mobile game developed with a team of friends and released to Google Play Store—currently undergoing a Unity 6 revival to return to the store.",
+      "status": "Revival in Progress",
+      "year": "2020 — 2021 (Reviving 2026)",
+      "techStack": [
+        "Unity 6",
+        "C#",
+        "Fastlane",
+        "Google Play Store",
+        "GitHub Actions"
+      ],
+      "highlights": [
+        "Shipped a real collaborative mobile game to Google Play Store with a small team of friends.",
+        "Acted as Scrum Master, main Product Owner, developer, asset creator, and Play Store release facilitator.",
+        "Currently offline on Play Store while being updated to Unity 6 with Fastlane release automation for relaunch."
+      ],
+      "overview": "Intergalactic Ninja was driven by curiosity about what it takes to ship a tangible mobile game to Google Play Store as a team. Beyond learning Unity and C#, it was a uniquely rewarding leadership experience running brainstorming, technical design, graphics creation, sprint facilitation, and store release.",
+      "architectureNotes": "Unity 6 (C#) mobile project using Addressable Assets, sprite atlases, and Fastlane / GitHub Actions pipelines for Android builds and Play Store publishing.",
+      "markdownFile": "content/projects/intergalactic-ninja.md",
+      "repoUrl": "https://github.com/kjnowicki/intergalactic-ninja"
+    },
+    {
+      "slug": "kjnowicki-site",
+      "title": "kjnowicki-site & Web Evolution",
+      "shortDescription": "This Flutter Web interactive portfolio and its predecessor old.kjnowicki.pl—spanning zero-library vanilla JS custom elements to a single-source knowledge-base web app.",
+      "status": "Active",
+      "year": "2021 — 2026",
+      "techStack": [
+        "Flutter Web",
+        "Dart",
+        "GoRouter",
+        "Vanilla JS / Web Components",
+        "GitHub Actions"
+      ],
+      "highlights": [
+        "Predecessor (old.kjnowicki.pl) recreated component-based architecture and content injection in pure JavaScript, HTML, CSS, and PHP with zero frameworks.",
+        "Current version runs on Flutter Web with dark-ambient radial section theming, expandable bottom navigation fan, and sequential non-overlapping route transitions.",
+        "Single-source content/ pipeline validates schemas and compiles Git-tracked JSON & Markdown directly into both the site and knowledge_base.json."
+      ],
+      "overview": "My personal website has always doubled as a hands-on engineering lab. The original version (old.kjnowicki.pl) was built without any frontend framework to demystify what Angular and React do under the hood; this Flutter Web rebuild pushes the concept further into an interactive, knowledge-base-backed portfolio hub.",
+      "architectureNotes": "Single-shell Flutter Web app using GoRouter ShellRoute, bundled content/ JSON & Markdown assets, a zero-mock validator (tool/validate_content.dart), client-side KB search, and a GitHub Actions KB sync pipeline.",
+      "markdownFile": "content/projects/kjnowicki-site.md",
+      "repoUrl": "https://github.com/kjnowicki/kjnowicki-site"
+    }
+  ]
+}

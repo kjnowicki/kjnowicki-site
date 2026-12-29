@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'app.dart';
+import 'data/site_content_repository.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const KjNowickiApp());
+  final content = await SiteContentRepository.loadFromAssets();
+  runApp(KjNowickiApp(content: content));
 }

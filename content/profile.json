@@ -1,0 +1,80 @@
+{
+  "ownerName": "Krzysztof Nowicki",
+  "ownerTagline": "QA Tech Lead, problem solver",
+  "siteTitle": "Krzysztof Nowicki — QA Tech Lead",
+  "metaDescription": "Personal portfolio of Krzysztof Nowicki — QA Tech Lead at IBM, test framework architect, and full-lifecycle builder.",
+  "about": {
+    "title": "About Krzysztof Nowicki",
+    "subtitle": "QA Tech Lead at IBM & builder at heart — focused on framework architecture, whole-team quality, and shipping real software from idea to production.",
+    "heading": "Beyond Traditional Testing",
+    "intro": "My path started in full-stack development (C#/.NET) and AGH University studies in Informatics, Econometrics, and Cybersecurity, before growing into QA engineering, performance testing, and QA Technical Leadership. I see quality as a whole-team engineering property—not an afterthought patched around whatever architecture gets handed over.",
+    "highlights": [],
+    "perspectives": [
+      {
+        "id": "qa-leadership",
+        "title": "QA Technical Leadership & Shared Context",
+        "body": "QA Technical Leadership goes well beyond writing and running tests. It means collaborating with developers and DevOps to shape application testability, test environment architecture, test data, and mocks so quality is built into the system rather than worked around by an isolated QA team. It also extends to test definition, design, and maintaining a strong knowledge base—especially in the age of AI, where well-structured context dramatically shortens delivery, debugging, and onboarding for both engineers and AI tools.",
+        "tags": ["qa", "leadership", "architecture", "testability", "devops", "knowledge-base", "ai", "philosophy"]
+      },
+      {
+        "id": "under-pressure",
+        "title": "Navigating Constraints & High-Pressure Delivery",
+        "body": "Hard problems rarely have clean starting conditions. On one project, I stepped into an enforced, suboptimal Java + Gradle + JUnit 4 + Playwright stack and spent months iteratively re-architecting its core—migrating lifecycles, introducing a custom JUnit 5 TestEngine for parallel execution, optimizing Playwright browser contexts and auth, and consolidating repetitive POM flows into reusable Steps classes. In an earlier high-pressure crunch, a product needed to pass 3-year-old performance KPIs ahead of an imminent stakeholder review with broken JMeter auth scripts and minimal dev support. I rebuilt the JMeter session/auth flow on the fly, paired it with a quick Selenium UI timing harness and manual Lighthouse audits to pinpoint bottlenecks, and produced a repeatable performance baseline the team reused afterward.",
+        "tags": ["pressure", "stress", "incident", "challenge", "performance", "jmeter", "playwright", "junit", "refactoring"]
+      },
+      {
+        "id": "side-projects",
+        "title": "Why I Build Side Projects",
+        "body": "My side projects start from genuine curiosity and personal hobbies—then turn into full-lifecycle engineering exercises. Whether publishing an Overwolf app for League of Legends (Snowball), shipping a Unity mobile game with friends as Scrum Master & Product Owner (Intergalactic Ninja), recreating component patterns in zero-library vanilla JS (old.kjnowicki.pl), deploying a Dockerized Discord bot (Membedder), or running a Go + Angular web app with Tailscale-powered PR E2E gates (PredictBall), what excites me most is living the entire cycle: design, testing, deployment, automation, and learning from unforeseen real-user edge cases. Unlike day-to-day functional testing, owning the whole product lets me solve UX, security, and cost-efficiency problems across wildly different architectures.",
+        "tags": ["side-projects", "curiosity", "hobbies", "problem-solving", "full-lifecycle", "building", "interesting", "fun"]
+      },
+      {
+        "id": "work-ethic",
+        "title": "What It Is Like Working With Me",
+        "body": "I am a goal-oriented perfectionist: when building test framework fundamentals where one poor design choice multiplies maintenance cost for every engineer, I scrutinize the architecture carefully—yet when delivery deadlines take priority, I make pragmatic trade-offs in my own code and PR reviews to ship on time. As a lead, I stay approachable while respecting everyone's time, and I pace high quality standards thoughtfully so improvements energize rather than burn out the team. I value enablement over red tape (while strictly respecting security boundaries), and I treat failed PoCs—even deleting a whole branch that didn't pan out—as healthy engineering progress and valuable lessons learned.",
+        "tags": ["work-ethic", "teamwork", "culture", "mentorship", "perfectionist", "pragmatic", "poc", "leadership"]
+      }
+    ],
+    "skillGroups": [
+      {
+        "name": "Test Automation & Frameworks",
+        "items": [
+          "Java (17+) & Playwright",
+          "JUnit 5 (Custom TestEngine) & TestNG",
+          "Playwright (TypeScript) & POM / Steps Architecture",
+          "Selenium WebDriver & DriverDecorator",
+          "Python & PyTest",
+          "Allure & ExtentReports"
+        ]
+      },
+      {
+        "name": "Performance, API & Quality Engineering",
+        "items": [
+          "JMeter & BlazeMeter",
+          "Lighthouse & WebPageTest",
+          "Postman & API Testing",
+          "Testability & Environment Architecture",
+          "Agile Technical Testing (4x ISTQB)"
+        ]
+      },
+      {
+        "name": "Full-Stack & DevOps / CI-CD",
+        "items": [
+          "GitHub Actions, GitLab CI, Azure DevOps, TeamCity",
+          "Docker & Docker Compose",
+          "Go & Java Spring",
+          "Angular (TypeScript) & Flutter Web (Dart)",
+          "Azure (Databricks, Data Factory, Storage), MongoDB, SQL",
+          "Kibana, Grafana, Tailscale"
+        ]
+      }
+    ],
+    "languages": [
+      "Polish — Native",
+      "English — Fluent (C1 Business)",
+      "German — Basic (B1)"
+    ],
+    "principleTitle": "Working Principle",
+    "principleQuote": "\"Enable engineers to take initiative, keep quality fundamentals rock-solid, stay pragmatic when shipping matters, and treat every failed PoC as a step forward.\""
+  }
+}

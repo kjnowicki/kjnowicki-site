@@ -8,6 +8,7 @@ on:
       - 'content/**'
       - 'lib/data/**'
       - 'lib/pages/**'
+      - 'tool/validate_content.dart'
       - 'tool/sync_knowledge_base.dart'
       - '.github/workflows/update-knowledge-base.yml'
   workflow_dispatch:
@@ -23,7 +24,7 @@ permissions:
 
 jobs:
   sync-knowledge-base:
-    name: Build & sync site knowledge base
+    name: Validate, build & sync site knowledge base
     runs-on: ubuntu-latest
 
     steps:
@@ -36,6 +37,9 @@ jobs:
         uses: dart-lang/setup-dart@v1
         with:
           sdk: stable
+
+      - name: Validate content schema and zero-mock guard
+        run: dart run tool/validate_content.dart
 
       - name: Build and sync knowledge base payload
         env:

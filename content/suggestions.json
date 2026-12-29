@@ -1,0 +1,74 @@
+{
+  "queries": [
+    {
+      "question": "What projects are you working on right now?",
+      "keywords": ["projects", "working", "building", "current", "now", "portfolio", "predictball", "snowball", "membedder", "ninja"],
+      "tags": ["projects"],
+      "featured": true,
+      "requiresSection": "projects"
+    },
+    {
+      "question": "Show me your CV and IBM experience",
+      "keywords": ["cv", "resume", "career", "experience", "ibm", "madiff", "cytiva", "luxoft", "work", "jobs", "roles", "junit", "playwright"],
+      "tags": ["career"],
+      "featured": true,
+      "requiresSection": "career"
+    },
+    {
+      "question": "How do you work under pressure?",
+      "keywords": ["pressure", "stress", "challenge", "crisis", "jmeter", "performance", "constraints", "hard", "legacy"],
+      "tags": ["pressure", "challenge"],
+      "featured": true,
+      "requiresSection": "about"
+    },
+    {
+      "question": "What is it like working with Krzysztof?",
+      "keywords": ["working", "teamwork", "leadership", "work-ethic", "perfectionist", "pragmatic", "culture", "about", "who"],
+      "tags": ["work-ethic", "leadership"],
+      "featured": true,
+      "requiresSection": "about"
+    },
+    {
+      "question": "Tell me about PredictBall and its E2E pipeline",
+      "keywords": ["predictball", "go", "angular", "playwright", "tailscale", "e2e", "football"],
+      "tags": ["predictball", "playwright"],
+      "featured": false,
+      "requiresSection": "projects"
+    },
+    {
+      "question": "What certifications and education do you have?",
+      "keywords": ["certifications", "istqb", "agh", "education", "university", "cybersecurity", "scrum", "prince2"],
+      "tags": ["certifications", "education", "istqb"],
+      "featured": false,
+      "requiresSection": "career"
+    },
+    {
+      "question": "Why do you build side projects?",
+      "keywords": ["side-projects", "hobbies", "curiosity", "interesting", "fun", "lol", "snowball", "membedder", "unity", "ninja"],
+      "tags": ["side-projects", "curiosity"],
+      "featured": false,
+      "requiresSection": "about"
+    },
+    {
+      "question": "Where can I find your profiles and live apps?",
+      "keywords": ["links", "github", "linkedin", "contact", "email", "social", "profiles", "overwolf"],
+      "tags": ["links"],
+      "featured": false,
+      "requiresSection": "links"
+    },
+    {
+      "question": "What is new on this website?",
+      "keywords": ["new", "updates", "history", "changelog", "recent", "website", "site"],
+      "tags": ["history"],
+      "featured": false,
+      "requiresSection": "history"
+    },
+    {
+      "question": "What articles have you written recently?",
+      "keywords": ["articles", "blog", "writing", "posts", "read", "essays"],
+      "tags": ["articles"],
+      "featured": false,
+      "requiresSection": "articles"
+    }
+  ]
+}
