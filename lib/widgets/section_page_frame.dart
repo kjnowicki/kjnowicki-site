@@ -147,3 +147,76 @@ class SectionColorChip extends StatelessWidget {
     );
   }
 }
+
+/// Clean, honest empty state rendered when a section has no published entries yet.
+class EmptySectionCard extends StatelessWidget {
+  const EmptySectionCard({
+    super.key,
+    required this.section,
+    required this.title,
+    required this.message,
+    this.actions = const [],
+  });
+
+  final SiteSection section;
+  final String title;
+  final String message;
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) {
+    return ThemedContentCard(
+      section: section,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: section.fillColor,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: section.borderColor),
+                ),
+                child: const Icon(
+                  Icons.hourglass_empty_rounded,
+                  size: 18,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(
+            message,
+            style: const TextStyle(
+              fontSize: 15,
+              height: 1.6,
+              color: AppColors.textSecondary,
+            ),
+          ),
+          if (actions.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: actions,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}

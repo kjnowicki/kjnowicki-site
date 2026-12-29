@@ -1,60 +1,91 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
-import '../data/mock_site_data.dart';
+import '../data/site_content_repository.dart';
+import 'local_kb_search_service.dart';
+
+enum ChatResponseSource {
+  liveApi,
+  localKb,
+  localKbFallback,
+}
+
+extension ChatResponseSourceLabel on ChatResponseSource {
+  String get badgeLabel {
+    switch (this) {
+      case ChatResponseSource.liveApi:
+        return 'Live AI';
+      case ChatResponseSource.localKb:
+        return 'Site KB';
+      case ChatResponseSource.localKbFallback:
+        return 'Site KB (fallback)';
+    }
+  }
+}
 
 class ChatResponseResult {
   const ChatResponseResult({
     required this.text,
-    required this.fromExternalApi,
+    required this.source,
+    this.citations = const [],
+    this.matchedTags = const [],
+    this.grounded = true,
   });
 
   final String text;
-  final bool fromExternalApi;
+  final ChatResponseSource source;
+  final List<String> citations;
+  final List<String> matchedTags;
+  final bool grounded;
+
+  bool get fromExternalApi => source == ChatResponseSource.liveApi;
 }
 
-/// Handles submitting user queries to the configured external API endpoint
-/// (`--dart-define=CHAT_API_URL=https://...`) and gracefully falls back to
-/// structured mock responses with subpage references during local/mock runs.
+/// Handles submitting user queries to a scoped public external endpoint
+/// (`--dart-define=CHAT_API_URL=https://...`, with zero client-side secrets)
+/// and falls back seamlessly to [LocalKbSearchService] over the bundled real
+/// `content/knowledge_base.json`.
 class ChatApiService {
   ChatApiService({
+    required SiteContentRepository content,
     String? endpointUrl,
-    String? apiKey,
     http.Client? client,
-  })  : endpointUrl = endpointUrl ??
+    LocalKbSearchService? localSearch,
+    this.streamChunkDelay = const Duration(milliseconds: 18),
+  })  : _localSearch = localSearch ?? LocalKbSearchService(content),
+        endpointUrl = endpointUrl ??
             const String.fromEnvironment('CHAT_API_URL', defaultValue: ''),
-        apiKey = apiKey ??
-            const String.fromEnvironment('CHAT_API_KEY', defaultValue: ''),
         _client = client ?? http.Client();
 
+  final LocalKbSearchService _localSearch;
   final String endpointUrl;
-  final String apiKey;
   final http.Client _client;
+  final Duration streamChunkDelay;
 
   bool get hasExternalEndpoint => endpointUrl.trim().isNotEmpty;
 
-  /// Fetches a response from the external endpoint if configured, otherwise
-  /// resolves a realistic mocked response linked to site subpages.
+  /// Fetches a response from the scoped public endpoint if configured,
+  /// otherwise resolves a strictly factual answer from [LocalKbSearchService].
   Future<ChatResponseResult> fetchResponse(String query) async {
+    var attemptedExternal = false;
+
     if (hasExternalEndpoint) {
+      attemptedExternal = true;
       try {
         final uri = Uri.parse(endpointUrl);
-        final headers = <String, String>{
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-          if (apiKey.isNotEmpty) 'Authorization': 'Bearer $apiKey',
-        };
-
         final response = await _client
             .post(
               uri,
-              headers: headers,
+              headers: const {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+              },
               body: jsonEncode({
-                'query': query,
-                'source': 'kjnowicki-site',
+                'input': query,
+                'client': 'kjnowicki-site',
               }),
             )
-            .timeout(const Duration(seconds: 15));
+            .timeout(const Duration(seconds: 20));
 
         if (response.statusCode >= 200 && response.statusCode < 300) {
           final decoded = jsonDecode(response.body);
@@ -67,31 +98,38 @@ class ChatApiService {
             if (answer != null && answer.trim().isNotEmpty) {
               return ChatResponseResult(
                 text: answer.trim(),
-                fromExternalApi: true,
+                source: ChatResponseSource.liveApi,
+                citations: _stringList(decoded['citations']),
+                matchedTags: _stringList(decoded['matched_tags']),
+                grounded: decoded['grounded'] != false,
               );
             }
           } else if (decoded is String && decoded.trim().isNotEmpty) {
             return ChatResponseResult(
               text: decoded.trim(),
-              fromExternalApi: true,
+              source: ChatResponseSource.liveApi,
             );
           }
         }
       } catch (_) {
-        // Fall back to mock response so UI remains responsive when API is offline.
+        // Fall back cleanly to LocalKbSearchService if API is offline, rate-limited,
+        // or returns HTTP 503 while local inference queue is saturated.
       }
     }
 
-    // Small network latency simulation for natural feedback
-    await Future<void>.delayed(const Duration(milliseconds: 350));
+    if (streamChunkDelay > Duration.zero) {
+      await Future<void>.delayed(const Duration(milliseconds: 160));
+    }
+
     return ChatResponseResult(
-      text: _resolveMockAnswer(query),
-      fromExternalApi: false,
+      text: _localSearch.answer(query),
+      source: attemptedExternal
+          ? ChatResponseSource.localKbFallback
+          : ChatResponseSource.localKb,
     );
   }
 
-  /// Streams the resolved response progressively so the chat "writes" the
-  /// answer smoothly as described in requirement 3a.
+  /// Streams the resolved response progressively for smooth visual feedback.
   Stream<ChatResponseResult> streamResponse(String query) async* {
     final full = await fetchResponse(query);
     final words = full.text.split(RegExp(r'(?<=\s)'));
@@ -101,52 +139,23 @@ class ChatApiService {
       buffer.write(words[i]);
       yield ChatResponseResult(
         text: buffer.toString(),
-        fromExternalApi: full.fromExternalApi,
+        source: full.source,
+        citations: full.citations,
+        matchedTags: full.matchedTags,
+        grounded: full.grounded,
       );
-      await Future<void>.delayed(const Duration(milliseconds: 22));
+      if (streamChunkDelay > Duration.zero) {
+        await Future<void>.delayed(streamChunkDelay);
+      }
     }
   }
 
-  String _resolveMockAnswer(String query) {
-    final normalized = query.trim().toLowerCase();
-
-    // Exact or close match against predefined queries
-    for (final item in MockSiteData.predefinedQueries) {
-      if (item.question.toLowerCase() == normalized) {
-        return item.mockAnswer;
-      }
-    }
-
-    final suggestions = MockSiteData.suggestQueries(query);
-    if (suggestions.isNotEmpty) {
-      return suggestions.first.mockAnswer;
-    }
-
-    // Check direct mentions of projects or articles
-    for (final project in MockSiteData.projects) {
-      if (normalized.contains(project.slug) ||
-          normalized.contains(project.title.toLowerCase())) {
-        return '${project.title} (${project.status}, ${project.year}): '
-            '${project.shortDescription}\n\n'
-            'Inspect details via [${project.title}](${project.relativePath}).';
-      }
-    }
-
-    for (final article in MockSiteData.articles) {
-      if (normalized.contains(article.slug) ||
-          normalized.contains(article.title.toLowerCase())) {
-        return '${article.title} (${article.readTime}): ${article.summary}\n\n'
-            'Preview and open it here: [${article.title}](${article.relativePath}).';
-      }
-    }
-
-    return 'Thanks for asking about "$query"! Once connected to the external Knowledge Base API, '
-        'I will answer this using live site and history data.\n\n'
-        'In the meantime, you might find these pages useful:\n'
-        '• [Sentinel QA Platform](projects/sentinel-qa-platform)\n'
-        '• [Taming Flaky E2E Suites](articles/taming-flaky-e2e-suites)\n'
-        '• [History & Recent Updates](history)\n'
-        '• [Career & CV](career)';
+  static List<String> _stringList(dynamic value) {
+    if (value is! List) return const [];
+    return value
+        .map((e) => e.toString().trim())
+        .where((e) => e.isNotEmpty)
+        .toList();
   }
 
   void dispose() {

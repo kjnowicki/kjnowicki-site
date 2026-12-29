@@ -1,50 +1,43 @@
 {
-  "owner": "Krzysztof Nowicki",
-  "role": "QA Tech Lead, problem solver",
+  "title": "History & Recent Updates",
+  "subtitle": "A chronological log of website updates, real projects, and career milestones. Entries automatically feed the site knowledge base.",
+  "emptyMessage": "No history updates have been logged yet.",
   "entries": [
     {
-      "id": "2026-12-22-site-launch",
-      "date": "2026-12-22",
+      "id": "2026-12-28-real-portfolio-data",
+      "date": "2026-12-28",
       "category": "Site Update",
-      "title": "Initialized new Flutter Web personal site & interactive chat shell",
-      "summary": "Launched the new dark-theme concept with radial subpage lighting, semicircular 4-section navigation, and query-assisted chat.",
-      "details": "Rebuilt kjnowicki.dev from scratch in Flutter Web. Added the persistent bottom navigation fan (About me, Career, Projects, Articles), subpage link preview tooltips in chat responses, and a GitHub Actions pipeline to sync site updates into the external knowledge base.",
+      "title": "Migrated portfolio to single-source real data and purged all mock content",
+      "summary": "Populated verified career history (IBM through Prescient Co.), AGH education, 4x ISTQB certifications, five real public projects, and real client-side KB search.",
+      "details": "Moved every section to validated JSON and Markdown files under content/, backed by tool/validate_content.dart (including a zero-mock guard) and schema v2.0 knowledge_base.json compilation.",
       "relatedPath": "projects/kjnowicki-site"
     },
     {
-      "id": "2026-11-14-flaky-article",
-      "date": "2026-11-14",
-      "category": "Personal",
-      "title": "Published guide on taming flaky E2E test suites",
-      "summary": "Wrote up the 48-hour quarantine model and first-attempt reliability tracking used across our release pipelines.",
-      "details": "After mentoring three product squads through CI reliability turnarounds this autumn, I distilled the exact practices that stuck into a concise field guide.",
-      "relatedPath": "articles/taming-flaky-e2e-suites"
-    },
-    {
-      "id": "2026-10-03-sentinel-v2",
-      "date": "2026-10-03",
-      "category": "Milestone",
-      "title": "Sentinel QA Platform v2.0 rolled out to 14 microservices",
-      "summary": "Introduced live OpenTelemetry trace correlation and automated release readiness scoring.",
-      "details": "Release sign-off dropped to under 20 minutes and cross-team incident triage now jumps straight from a failing assertion to the exact backend span.",
-      "relatedPath": "projects/sentinel-qa-platform"
-    },
-    {
-      "id": "2026-08-18-qa-conference-talk",
-      "date": "2026-08-18",
-      "category": "Personal",
-      "title": "Spoke at Quality Engineering Summit on pragmatic QA leadership",
-      "summary": "Shared lessons on coaching engineering teams, risk-based testing, and staying calm during high-stakes releases.",
-      "details": "Presented live demos of contract verification and flakiness budgeting, followed by a Q&A on growing from Senior QA Engineer to QA Tech Lead.",
-      "relatedPath": "articles/qa-tech-lead-playbook"
-    },
-    {
-      "id": "2026-05-10-kb-pipeline-design",
-      "date": "2026-05-10",
+      "id": "2026-12-22-flutter-web-shell",
+      "date": "2026-12-22",
       "category": "Site Update",
-      "title": "Designed automated Knowledge Base sync workflow for this site",
-      "summary": "Defined how repository history and site content compile into a structured knowledge snapshot for the chat backend.",
-      "details": "Every time History entries, projects, or articles change on main, GitHub Actions packages a normalized JSON knowledge base and syncs it to the external Q&A service."
+      "title": "Initialized new Flutter Web personal site & interactive chat shell",
+      "summary": "Built the dark-ambient Flutter Web shell with radial subpage lighting, semicircular 4-section navigation, and query-assisted chat.",
+      "details": "Successor to the original zero-library vanilla JS site (old.kjnowicki.pl), introducing GoRouter sequential transitions, interactive subpage preview tooltips, and automated knowledge-base workflows.",
+      "relatedPath": "projects/kjnowicki-site"
+    },
+    {
+      "id": "2024-09-01-joined-ibm",
+      "date": "2024-09-01",
+      "category": "Milestone",
+      "title": "Joined IBM as QA Tech Lead",
+      "summary": "Started leading framework architecture overhauls across Java, Gradle, Playwright, JUnit 5 (custom TestEngine), and Allure reporting.",
+      "details": "Focused on enabling parallel test execution, optimizing Playwright browser context and auth lifecycles, and shifting multi-POM flows to reusable Steps classes.",
+      "relatedPath": "career"
+    },
+    {
+      "id": "2024-04-01-istqb-advanced-agile",
+      "date": "2024-04-01",
+      "category": "Personal",
+      "title": "Earned ISTQB Advanced Level Agile Technical Tester certification",
+      "summary": "Completed the fourth ISTQB certification alongside Foundation, Agile Tester, and Performance Testing Specialist credentials.",
+      "details": "Reinforces practical technical testing techniques, test automation architecture, and collaborative Agile quality engineering.",
+      "relatedPath": "career"
     }
   ]
 }

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import '../data/mock_site_data.dart';
+import '../data/site_content_repository.dart';
+import '../data/site_content_scope.dart';
 import '../models/site_models.dart';
 import '../services/chat_api_service.dart';
 import '../theme/app_theme.dart';
@@ -8,12 +9,11 @@ import 'stroked_text.dart';
 import 'subpage_link_tooltip.dart';
 
 /// Interactive chat box shown on the Home page:
-/// - Suggests predefined queries dynamically as the user types (no AI)
-/// - On submit: triggers a top-expand of the chat panel (while keeping the
-///   bottom navigation hub visible) and streams a response from ChatApiService
-/// - Includes a clear Collapse button in expanded mode
+/// - Suggests curated queries dynamically as the user types (no AI required)
+/// - On submit: expands upward (keeping the bottom navigation hub visible) and
+///   streams a response from [ChatApiService] (Live AI or real Local Site KB)
 /// - Renders clickable subpage links (`projects/...`, `articles/...`, etc.)
-///   that open a preview tooltip with page description + "Open in new page" button
+///   that open a preview tooltip with page description + "Open in new page"
 class ChatBox extends StatefulWidget {
   const ChatBox({
     super.key,
@@ -31,24 +31,43 @@ class ChatBox extends StatefulWidget {
 }
 
 class _ChatBoxState extends State<ChatBox> {
-  late final ChatApiService _apiService;
-  late final bool _ownsApiService;
+  ChatApiService? _apiService;
+  SiteContentRepository? _content;
+  bool _ownsApiService = false;
+
   final TextEditingController _inputController = TextEditingController();
   final FocusNode _inputFocus = FocusNode();
   final ScrollController _scrollController = ScrollController();
 
   final List<ChatMessage> _messages = [];
-  List<PredefinedQuery> _suggestions =
-      MockSiteData.suggestQueries('');
+  List<PredefinedQuery> _suggestions = const [];
   StreamSubscription<ChatResponseResult>? _streamSub;
   bool _isLoading = false;
 
   @override
   void initState() {
     super.initState();
-    _ownsApiService = widget.apiService == null;
-    _apiService = widget.apiService ?? ChatApiService();
     _inputController.addListener(_onInputChanged);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final content = SiteContentScope.of(context);
+    if (!identical(_content, content)) {
+      _content = content;
+      _suggestions = content.suggestQueries(_inputController.text);
+      if (_ownsApiService) {
+        _apiService?.dispose();
+      }
+      if (widget.apiService != null) {
+        _ownsApiService = false;
+        _apiService = widget.apiService;
+      } else {
+        _ownsApiService = true;
+        _apiService = ChatApiService(content: content);
+      }
+    }
   }
 
   @override
@@ -60,14 +79,16 @@ class _ChatBoxState extends State<ChatBox> {
     _inputFocus.dispose();
     _scrollController.dispose();
     if (_ownsApiService) {
-      _apiService.dispose();
+      _apiService?.dispose();
     }
     super.dispose();
   }
 
   void _onInputChanged() {
+    final content = _content;
+    if (content == null) return;
     setState(() {
-      _suggestions = MockSiteData.suggestQueries(_inputController.text);
+      _suggestions = content.suggestQueries(_inputController.text);
     });
   }
 
@@ -85,7 +106,8 @@ class _ChatBoxState extends State<ChatBox> {
 
   Future<void> _submitQuery(String rawQuery) async {
     final query = rawQuery.trim();
-    if (query.isEmpty) return;
+    final apiService = _apiService;
+    if (query.isEmpty || apiService == null) return;
 
     SubpageLinkTooltip.dismiss();
     await _streamSub?.cancel();
@@ -113,13 +135,12 @@ class _ChatBoxState extends State<ChatBox> {
       _isLoading = true;
     });
 
-    // Trigger top expand on submit
     if (!widget.isExpanded) {
       widget.onExpandedChanged(true);
     }
     _scrollToBottom();
 
-    _streamSub = _apiService.streamResponse(query).listen(
+    _streamSub = apiService.streamResponse(query).listen(
       (chunk) {
         if (!mounted) return;
         final idx = _messages.indexWhere((m) => m.id == botId);
@@ -128,7 +149,7 @@ class _ChatBoxState extends State<ChatBox> {
             _messages[idx] = _messages[idx].copyWith(
               text: chunk.text,
               isStreaming: true,
-              sourceLabel: chunk.fromExternalApi ? 'API' : 'Mock KB',
+              sourceLabel: chunk.source.badgeLabel,
             );
           });
           _scrollToBottom();
@@ -150,7 +171,8 @@ class _ChatBoxState extends State<ChatBox> {
         setState(() {
           if (idx != -1) {
             _messages[idx] = _messages[idx].copyWith(
-              text: 'Unable to reach the knowledge endpoint right now. Please try again.',
+              text:
+                  'Unable to complete that lookup right now. Please try again or explore the sections below.',
               isStreaming: false,
             );
           }
@@ -165,8 +187,6 @@ class _ChatBoxState extends State<ChatBox> {
     return widget.isExpanded ? _buildExpandedChat() : _buildCompactChat();
   }
 
-  /// Compact Home state matching the concept drawing:
-  /// Rounded input bar with `>` prompt + attached `Suggestions` panel below.
   Widget _buildCompactChat() {
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 680),
@@ -201,10 +221,8 @@ class _ChatBoxState extends State<ChatBox> {
               ),
             ),
 
-          // Input pill bar
           _buildInputBar(isExpanded: false),
 
-          // Attached Suggestions box
           Container(
             width: double.infinity,
             margin: const EdgeInsets.symmetric(horizontal: 12),
@@ -282,13 +300,10 @@ class _ChatBoxState extends State<ChatBox> {
     );
   }
 
-  /// Expanded state (requirement 3b):
-  /// Expands toward the top of the viewport, keeps a clear Collapse button,
-  /// displays responses with clickable subpage preview links, and still lets
-  /// the user type with filtered query suggestions.
   Widget _buildExpandedChat() {
     final showTypingSuggestions =
         _inputController.text.trim().isNotEmpty && _suggestions.isNotEmpty;
+    final hasExternal = _apiService?.hasExternalEndpoint ?? false;
 
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 780),
@@ -307,7 +322,6 @@ class _ChatBoxState extends State<ChatBox> {
         ),
         child: Column(
           children: [
-            // Expanded header with Collapse button
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
               decoration: const BoxDecoration(
@@ -344,9 +358,7 @@ class _ChatBoxState extends State<ChatBox> {
                       border: Border.all(color: AppColors.borderSubtle),
                     ),
                     child: Text(
-                      _apiService.hasExternalEndpoint
-                          ? 'External API'
-                          : 'Mock API',
+                      hasExternal ? 'Live AI' : 'Site KB',
                       style: const TextStyle(
                         fontSize: 11,
                         color: AppColors.textMuted,
@@ -382,8 +394,6 @@ class _ChatBoxState extends State<ChatBox> {
                 ],
               ),
             ),
-
-            // Message feed
             Expanded(
               child: ListView.separated(
                 controller: _scrollController,
@@ -395,8 +405,6 @@ class _ChatBoxState extends State<ChatBox> {
                 },
               ),
             ),
-
-            // Live query suggestions bar while typing in expanded mode
             if (showTypingSuggestions)
               Container(
                 width: double.infinity,
@@ -419,8 +427,6 @@ class _ChatBoxState extends State<ChatBox> {
                   ],
                 ),
               ),
-
-            // Bottom input bar inside expanded panel
             Padding(
               padding: const EdgeInsets.all(12),
               child: _buildInputBar(isExpanded: true),
@@ -616,7 +622,7 @@ class _ChatBubble extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       const Text(
-                        'Krzysztof Bot',
+                        'Site Assistant',
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
@@ -638,7 +644,7 @@ class _ChatBubble extends StatelessWidget {
                 ),
               if (message.text.isEmpty && message.isStreaming)
                 const Text(
-                  'Writing response...',
+                  'Searching knowledge base...',
                   style: TextStyle(
                     fontSize: 14,
                     fontStyle: FontStyle.italic,
@@ -677,6 +683,7 @@ class _RichResponseText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final content = SiteContentScope.of(context);
     final spans = <InlineSpan>[];
     var lastIndex = 0;
 
@@ -692,11 +699,11 @@ class _RichResponseText extends StatelessWidget {
       final path = (markdownPath ?? rawPath ?? '').trim();
       final label = (markdownLabel ?? path).trim();
 
-      final preview = MockSiteData.findSubpagePreview(path) ??
+      final preview = content.findSubpagePreview(path) ??
           SubpagePreview(
             path: path,
             title: label,
-            description: 'Explore this section of Krzysztof Nowicki\'s site.',
+            description: 'Explore this section of the portfolio.',
             section: SiteSectionStyle.fromLocation('/$path'),
           );
 

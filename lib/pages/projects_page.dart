@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import '../data/mock_site_data.dart';
+import '../data/site_content_scope.dart';
 import '../models/site_models.dart';
 import '../theme/app_theme.dart';
+import '../widgets/links_modal.dart';
 import '../widgets/section_page_frame.dart';
 import '../widgets/stroked_text.dart';
 
@@ -11,20 +12,35 @@ class ProjectsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final projectsData = SiteContentScope.of(context).projectsData;
+
     return SectionPageFrame(
       section: SiteSection.projects,
-      title: 'Projects',
-      subtitle:
-          'QA engineering tools, quality platforms, and interactive builds. Select any project to open its dedicated subpage.',
+      title: projectsData.title,
+      subtitle: projectsData.subtitle,
       children: [
-        for (final project in MockSiteData.projects)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 18),
-            child: _ProjectCard(
-              project: project,
-              onOpen: () => context.go(project.routePath),
+        if (projectsData.projects.isEmpty)
+          EmptySectionCard(
+            section: SiteSection.projects,
+            title: 'Projects in preparation',
+            message: projectsData.emptyMessage,
+            actions: [
+              OutlinedButton.icon(
+                onPressed: () => LinksModal.show(context),
+                icon: const Icon(Icons.public_rounded, size: 17),
+                label: const Text('View External Links'),
+              ),
+            ],
+          )
+        else
+          for (final project in projectsData.projects)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 18),
+              child: _ProjectCard(
+                project: project,
+                onOpen: () => context.go(project.routePath),
+              ),
             ),
-          ),
       ],
     );
   }
@@ -144,18 +160,20 @@ class _ProjectCardState extends State<_ProjectCard> {
                   color: AppColors.textSecondary,
                 ),
               ),
-              const SizedBox(height: 14),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final tech in p.techStack)
-                    SectionColorChip(
-                      label: tech,
-                      section: SiteSection.projects,
-                    ),
-                ],
-              ),
+              if (p.techStack.isNotEmpty) ...[
+                const SizedBox(height: 14),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final tech in p.techStack)
+                      SectionColorChip(
+                        label: tech,
+                        section: SiteSection.projects,
+                      ),
+                  ],
+                ),
+              ],
               const SizedBox(height: 14),
               Row(
                 children: [

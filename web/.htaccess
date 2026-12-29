@@ -1,0 +1,9 @@
+# Shared hosting (Apache / cPanel) cache control for Flutter Web.
+# Ensures updated deploys are picked up immediately while static assets cache cleanly.
+<IfModule mod_headers.c>
+  <FilesMatch "^(index\.html|flutter_bootstrap\.js|flutter_service_worker\.js|version\.json|manifest\.json)$">
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+    Header set Pragma "no-cache"
+    Header set Expires "0"
+  </FilesMatch>
+</IfModule>

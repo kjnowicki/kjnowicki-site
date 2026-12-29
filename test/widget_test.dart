@@ -1,10 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kjnowicki_site/app.dart';
+import 'package:kjnowicki_site/data/site_content_repository.dart';
 import 'package:kjnowicki_site/router/app_router.dart';
 
 void main() {
-  testWidgets('Home renders hero, LINKS modal, suggestions, and expands chat on submit',
+  late SiteContentRepository realContent;
+
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    realContent = await SiteContentRepository.loadFromAssets();
+  });
+
+  testWidgets(
+      'Home renders real content, LINKS modal, local KB chat, and zero mock labels',
       (WidgetTester tester) async {
     tester.view.physicalSize = const Size(1280, 900);
     tester.view.devicePixelRatio = 1.0;
@@ -12,16 +21,19 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     final router = createAppRouter();
-    await tester.pumpWidget(KjNowickiApp(router: router));
+    await tester.pumpWidget(KjNowickiApp(content: realContent, router: router));
     await tester.pumpAndSettle();
 
-    // Hero and concept controls
-    expect(find.text('Krzysztof Nowicki'), findsOneWidget);
-    expect(find.text('QA Tech Lead, problem solver'), findsOneWidget);
+    // Hero and concept controls loaded from content/profile.json
+    expect(find.text(realContent.profile.ownerName), findsOneWidget);
+    expect(find.text(realContent.profile.ownerTagline), findsOneWidget);
     expect(find.text('LINKS'), findsOneWidget);
     expect(find.text('HISTORY'), findsOneWidget);
-    expect(find.text('What projects are you working on right now?'), findsOneWidget);
-    expect(find.text('Show me your CV'), findsOneWidget);
+    expect(
+      find.text('What projects are you working on right now?'),
+      findsOneWidget,
+    );
+    expect(find.text('How do you work under pressure?'), findsOneWidget);
 
     // Home button is hidden on Home page (opacity 0 / ignored)
     final homeOpacity = tester.widget<AnimatedOpacity>(
@@ -32,36 +44,46 @@ void main() {
     );
     expect(homeOpacity.opacity, 0.0);
 
-    // 1. LINKS opens modal with 3rd party links
+    // 1. LINKS opens modal with real verified links from content/links.json
     await tester.tap(find.text('LINKS'));
     await tester.pumpAndSettle();
-    expect(find.text('External Links'), findsOneWidget);
+    expect(find.text(realContent.linksDirectory.modalTitle), findsOneWidget);
     expect(find.text('GitHub'), findsOneWidget);
     expect(find.text('LinkedIn'), findsOneWidget);
+    expect(find.text('PredictBall'), findsOneWidget);
 
     // Close modal
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
-    expect(find.text('External Links'), findsNothing);
+    expect(find.text(realContent.linksDirectory.modalTitle), findsNothing);
 
-    // 3. Typing filters predefined suggestions
-    await tester.enterText(find.byType(TextField), 'flaky');
+    // 2. Typing filters active predefined suggestions
+    await tester.enterText(find.byType(TextField), 'predictball');
     await tester.pump();
-    expect(find.text('How do you handle flaky tests in CI?'), findsOneWidget);
+    expect(
+      find.text('Tell me about PredictBall and its E2E pipeline'),
+      findsOneWidget,
+    );
 
-    // Submitting expands chat upward and streams a response with clickable subpage link
-    await tester.tap(find.text('How do you handle flaky tests in CI?'));
-    await tester.pump(const Duration(milliseconds: 500));
-    await tester.pump(const Duration(seconds: 3));
+    // Submitting expands chat upward and streams a real Site KB response
+    await tester.tap(
+      find.text('Tell me about PredictBall and its E2E pipeline'),
+    );
+    await tester.pumpAndSettle();
 
     expect(find.text('Collapse'), findsOneWidget);
-    expect(find.text('Flaky Test Radar'), findsWidgets);
+    expect(find.text('Site KB'), findsOneWidget);
+    expect(find.textContaining('Mock'), findsNothing);
 
-    // Clicking subpage link shows tooltip with description & "Open in new page" button
-    await tester.tap(find.text('Flaky Test Radar').last);
+    // Clicking subpage link chip shows tooltip with description & "Open in new page"
+    final projectChip = find.text('PredictBall').last;
+    expect(projectChip, findsOneWidget);
+    await tester.ensureVisible(projectChip);
+    await tester.pumpAndSettle();
+    await tester.tap(projectChip);
     await tester.pumpAndSettle();
     expect(find.text('Open in new page'), findsWidgets);
-    expect(find.text('projects/flaky-test-radar'), findsOneWidget);
+    expect(find.text('projects/predictball'), findsOneWidget);
 
     // Still on Home route (did not navigate immediately)
     expect(router.routeInformationProvider.value.uri.path, '/');
@@ -71,11 +93,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Collapse'));
     await tester.pumpAndSettle();
-    expect(find.text('Krzysztof Nowicki'), findsOneWidget);
+    expect(find.text(realContent.profile.ownerName), findsOneWidget);
     expect(find.textContaining('Expand conversation'), findsOneWidget);
   });
 
-  testWidgets('Bottom nav expands on tap, navigates to subpages, and shows Home button',
+  testWidgets(
+      'Bottom nav renders real Projects, Career with Education/Certs, About perspectives, and honest empty Articles',
       (WidgetTester tester) async {
     tester.view.physicalSize = const Size(1280, 900);
     tester.view.devicePixelRatio = 1.0;
@@ -83,7 +106,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     final router = createAppRouter();
-    await tester.pumpWidget(KjNowickiApp(router: router));
+    await tester.pumpWidget(KjNowickiApp(content: realContent, router: router));
     await tester.pumpAndSettle();
 
     // Tap bottom semicircle hub to expand navigation
@@ -95,11 +118,15 @@ void main() {
     expect(find.text('Projects'), findsWidgets);
     expect(find.text('Articles'), findsWidgets);
 
-    // Navigate to Projects
+    // Navigate to Projects and verify all 5 real projects exist
     await tester.tap(find.text('Projects').last);
     await tester.pumpAndSettle();
     expect(router.routeInformationProvider.value.uri.path, '/projects');
-    expect(find.text('Sentinel QA Platform'), findsOneWidget);
+    expect(find.text('PredictBall'), findsOneWidget);
+    expect(find.text('Snowball — LoL Challenges'), findsOneWidget);
+    expect(find.text('Membedder'), findsOneWidget);
+    expect(find.text('Intergalactic Ninja'), findsOneWidget);
+    expect(find.text('kjnowicki-site & Web Evolution'), findsOneWidget);
 
     // Home button is now visible in bottom-right
     final homeOpacity = tester.widget<AnimatedOpacity>(
@@ -110,45 +137,47 @@ void main() {
     );
     expect(homeOpacity.opacity, 1.0);
 
-    // Navigate into project detail subpage: projects/{project-name}
-    await tester.tap(find.text('Sentinel QA Platform'));
+    // Navigate into PredictBall detail subpage and verify Markdown + Live Site button
+    await tester.tap(find.text('PredictBall'));
     await tester.pumpAndSettle();
     expect(
       router.routeInformationProvider.value.uri.path,
-      '/projects/sentinel-qa-platform',
+      '/projects/predictball',
     );
-    expect(find.text('Architecture Notes'), findsOneWidget);
+    expect(find.text('Live Site'), findsOneWidget);
+    expect(find.text('Full-Lifecycle Engineering & Quality Gates'), findsOneWidget);
+
+    // Career page renders IBM role, Education, and Certifications
+    router.go('/career');
+    await tester.pumpAndSettle();
+    expect(find.text('QA Tech Lead'), findsOneWidget);
+    expect(find.text('Education'), findsOneWidget);
+    expect(find.text('Certifications'), findsOneWidget);
+    expect(
+      find.text('ISTQB Certified Tester — Advanced Level Agile Technical Tester'),
+      findsOneWidget,
+    );
+
+    // About page renders real interview-backed perspectives
+    router.go('/about');
+    await tester.pumpAndSettle();
+    expect(find.text('How I Work & What Drives Me'), findsOneWidget);
+    expect(
+      find.text('Navigating Constraints & High-Pressure Delivery'),
+      findsOneWidget,
+    );
+
+    // Articles page shows honest empty state when articles.json is empty
+    router.go('/articles');
+    await tester.pumpAndSettle();
+    if (realContent.articles.isEmpty) {
+      expect(find.text('Writing in progress'), findsOneWidget);
+    }
 
     // Navigate back home via bottom-right Home button
     await tester.tap(find.text('Home'));
     await tester.pumpAndSettle();
     expect(router.routeInformationProvider.value.uri.path, '/');
-  });
-
-  testWidgets('History page and Article subpage routes work cleanly',
-      (WidgetTester tester) async {
-    tester.view.physicalSize = const Size(1280, 900);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
-    final router = createAppRouter();
-    await tester.pumpWidget(KjNowickiApp(router: router));
-    await tester.pumpAndSettle();
-
-    // Open History page from Home
-    await tester.tap(find.text('HISTORY'));
-    await tester.pumpAndSettle();
-    expect(router.routeInformationProvider.value.uri.path, '/history');
-    expect(find.text('History & Recent Updates'), findsOneWidget);
-
-    // Deep-link directly to an article subpage
-    router.go('/articles/taming-flaky-e2e-suites');
-    await tester.pumpAndSettle();
-    expect(
-      find.text('Taming Flaky E2E Suites Without Freezing Feature Delivery'),
-      findsOneWidget,
-    );
   });
 
   testWidgets('Route transitions never overlap outgoing and incoming pages',
@@ -159,7 +188,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     final router = createAppRouter();
-    await tester.pumpWidget(KjNowickiApp(router: router));
+    await tester.pumpWidget(KjNowickiApp(content: realContent, router: router));
     await tester.pumpAndSettle();
 
     // Navigate Home -> History and verify zero overlap on every frame
@@ -179,8 +208,8 @@ void main() {
     }
 
     await tester.pumpAndSettle();
-    expect(find.text('History & Recent Updates'), findsOneWidget);
-    expect(find.text('Krzysztof Nowicki'), findsNothing);
+    expect(find.text(realContent.historyData.title), findsOneWidget);
+    expect(find.text(realContent.profile.ownerName), findsNothing);
 
     // Navigate History -> Home via bottom-right Home button and verify zero overlap
     await tester.tap(find.text('Home'));
@@ -199,7 +228,7 @@ void main() {
     }
 
     await tester.pumpAndSettle();
-    expect(find.text('Krzysztof Nowicki'), findsOneWidget);
-    expect(find.text('History & Recent Updates'), findsNothing);
+    expect(find.text(realContent.profile.ownerName), findsOneWidget);
+    expect(find.text(realContent.historyData.title), findsNothing);
   });
 }

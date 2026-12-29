@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../data/mock_site_data.dart';
+import '../data/site_content_scope.dart';
 import '../models/site_models.dart';
 import '../theme/app_theme.dart';
 import '../widgets/section_page_frame.dart';
@@ -10,36 +10,42 @@ class AboutPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final profile = SiteContentScope.of(context).profile;
+
     return SectionPageFrame(
       section: SiteSection.about,
-      title: 'About Krzysztof Nowicki',
-      subtitle:
-          'QA Tech Lead & problem solver focused on calm engineering leadership, reliable automation, and shipping quality software at pace.',
+      title: profile.aboutTitle,
+      subtitle: profile.aboutSubtitle,
       children: [
         ThemedContentCard(
           section: SiteSection.about,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'How I approach engineering & quality',
-                style: TextStyle(
-                  fontSize: 19,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
+              if (profile.aboutHeading.isNotEmpty) ...[
+                Text(
+                  profile.aboutHeading,
+                  style: const TextStyle(
+                    fontSize: 19,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              const Text(
-                'I believe great QA is neither an afterthought nor a gatekeeping department—it is an engineering discipline that makes every squad faster and braver. Whether I am reviewing a distributed architecture RFC, hunting down a flaky test race condition, or guiding a team through an incident, my goal is clarity and practical impact.',
-                style: TextStyle(
-                  fontSize: 15,
-                  height: 1.65,
-                  color: AppColors.textSecondary,
+                const SizedBox(height: 12),
+              ],
+              if (profile.aboutIntro.isNotEmpty) ...[
+                Text(
+                  profile.aboutIntro,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    height: 1.65,
+                    color: AppColors.textSecondary,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 18),
-              for (final point in MockSiteData.aboutHighlights)
+                if (profile.aboutHighlights.isNotEmpty)
+                  const SizedBox(height: 18),
+              ],
+              for (final point in profile.aboutHighlights)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 10),
                   child: Row(
@@ -70,83 +76,159 @@ class AboutPage extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 20),
-
-        // Core capabilities grid
-        const Text(
-          'Toolbox & Focus Areas',
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w600,
-            color: AppColors.textPrimary,
-          ),
-        ),
-        const SizedBox(height: 14),
-        for (final group in MockSiteData.skillGroups)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 14),
-            child: ThemedContentCard(
-              section: SiteSection.about,
-              padding: const EdgeInsets.all(18),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    group.key,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      for (final skill in group.value)
-                        SectionColorChip(
-                          label: skill,
-                          section: SiteSection.about,
-                        ),
-                    ],
-                  ),
-                ],
-              ),
+        if (profile.perspectives.isNotEmpty) ...[
+          const SizedBox(height: 24),
+          const Text(
+            'How I Work & What Drives Me',
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w600,
+              color: AppColors.textPrimary,
             ),
           ),
-        const SizedBox(height: 10),
-
-        // Working principles banner
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: AppColors.blueDark.withValues(alpha: 0.78),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.blueBorder, width: 1.4),
-          ),
-          child: const Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              StrokedText(
-                'Problem-Solving Principle',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
+          const SizedBox(height: 14),
+          for (final perspective in profile.perspectives)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 14),
+              child: ThemedContentCard(
+                section: SiteSection.about,
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      perspective.title,
+                      style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      perspective.body,
+                      style: const TextStyle(
+                        fontSize: 14.8,
+                        height: 1.65,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              SizedBox(height: 8),
-              StrokedText(
-                '"Stabilize the signal first, isolate root causes with evidence, then leave the system simpler and safer than you found it."',
-                style: TextStyle(
-                  fontSize: 14.5,
-                  fontWeight: FontWeight.w500,
+            ),
+        ],
+        if (profile.skillGroups.isNotEmpty) ...[
+          const SizedBox(height: 20),
+          const Text(
+            'Toolbox & Focus Areas',
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w600,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 14),
+          for (final group in profile.skillGroups)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 14),
+              child: ThemedContentCard(
+                section: SiteSection.about,
+                padding: const EdgeInsets.all(18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      group.name,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final skill in group.items)
+                          SectionColorChip(
+                            label: skill,
+                            section: SiteSection.about,
+                          ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
-            ],
+            ),
+        ],
+        if (profile.languages.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          ThemedContentCard(
+            section: SiteSection.about,
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Languages',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final lang in profile.languages)
+                      SectionColorChip(
+                        label: lang,
+                        section: SiteSection.about,
+                      ),
+                  ],
+                ),
+              ],
+            ),
           ),
-        ),
+        ],
+        if (profile.principleQuote.isNotEmpty) ...[
+          const SizedBox(height: 18),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: AppColors.blueDark.withValues(alpha: 0.78),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: AppColors.blueBorder, width: 1.4),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (profile.principleTitle.isNotEmpty) ...[
+                  StrokedText(
+                    profile.principleTitle,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                ],
+                StrokedText(
+                  profile.principleQuote,
+                  style: const TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ],
     );
   }

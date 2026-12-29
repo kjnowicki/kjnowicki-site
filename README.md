@@ -2,49 +2,59 @@
 
 Personal Flutter Web site for **Krzysztof Nowicki** — QA Tech Lead & problem solver.
 
-## Features
+## Single Source of Truth (`content/`)
 
-- **Home & Query-Assisted Chat**:
-  - Predefined query suggestions filtered dynamically as the user types (no AI required for suggestions).
-  - Submitting a query smoothly expands the chat upward (while keeping the bottom navigation hub visible) with a **Collapse** button.
-  - Connects to an external Chat API via `--dart-define=CHAT_API_URL=...` (and falls back cleanly to rich mocked responses locally).
-  - Clickable subpage links inside responses (`projects/{slug}`, `articles/{slug}`, etc.) open an interactive preview tooltip with the page description and an **Open in new page** button.
-- **Links Modal & History Page**:
-  - `LINKS` opens a modal with 3rd-party profiles and contact links.
-  - `HISTORY` (`/history`, also aliased from `/blog`) displays recent updates about the website and Krzysztof.
-- **Persistent Expandable Bottom Navigation Hub**:
-  - Stays pinned at bottom-center across all routes.
-  - Expands on **hover** (desktop) or **tap** (mobile) into the 4 dark-colored section tiles: **About me** (dark blue), **Career** (dark brown), **Projects** (dark red), **Articles** (dark green), styled with white text + 2px black stroke.
-- **Dynamic Ambient Lighting & Home Button**:
-  - Home uses a dark-grey-closer-to-black canvas; subpages softly transition a circular radial light gradient matching the section color.
-  - A **Home** button appears in the bottom-right corner whenever navigating away from `/`.
-- **Subpages**:
-  - `/projects/{slug}` and `/articles/{slug}` detail subpages.
-  - `/about` and `/career` single-level pages.
+All website copy, links, career entries, projects, articles, history updates, and chat suggestions live in `content/`:
 
-## Running Locally
+- `content/profile.json` — owner name, tagline, About intro, highlights, and skill groups
+- `content/links.json` — verified external profile & contact links
+- `content/career.json` — career metrics and role timeline
+- `content/projects.json` + `content/projects/<slug>.md` — real project entries and Markdown write-ups
+- `content/articles.json` + `content/articles/<slug>.md` — published articles in Markdown
+- `content/history.json` — chronological site & personal milestones
+- `content/suggestions.json` — curated Home chat suggestions (auto-filtered when a section is empty)
+- `content/knowledge_base.json` — generated schema v2.0 snapshot bundled for local KB search and synced to the external Knowledge Base API
 
-```bash
-flutter pub get
+## Local Workflow
+
+```powershell
+# 1. Validate schemas, links, slugs, and zero-mock guards
+dart run tool/validate_content.dart
+
+# 2. Compile content/knowledge_base.json from all content/ files
+dart run tool/sync_knowledge_base.dart --dry-run
+
+# 3. Analyze & run tests
+flutter analyze
+flutter test
+
+# 4. Run locally
 flutter run -d chrome
 ```
 
-To connect a live external Chat API endpoint:
+## Connecting the External Chat API (No Client-Side Secrets)
 
-```bash
-flutter run -d chrome --dart-define=CHAT_API_URL=https://your-api.example.com/chat --dart-define=CHAT_API_KEY=your_token
+The browser client never embeds an API key. Point `CHAT_API_URL` to a scoped, CORS-restricted, rate-limited public endpoint (e.g., Caddy + `AIToolRouter` pinned server-side to `kb_reference = "kjnowicki-site"`):
+
+```powershell
+flutter run -d chrome --dart-define=CHAT_API_URL=https://api.example.com/public/kjnowicki-chat
+```
+
+When `CHAT_API_URL` is omitted (or if the external endpoint is temporarily unreachable/busy), chat automatically answers using real client-side search over the bundled `content/knowledge_base.json`.
+
+## Shared Hosting Release Build
+
+Run the release script and upload the generated `build/web/` contents (including `.htaccess`) to your web host via SFTP/cPanel:
+
+```powershell
+.\tool\build_web_release.ps1
+# Or with live external Chat API:
+.\tool\build_web_release.ps1 -ChatApiUrl "https://api.example.com/public/kjnowicki-chat"
 ```
 
 ## Knowledge Base Sync Workflow
 
-`.github/workflows/update-knowledge-base.yml` compiles `content/history.json`, site route metadata, and recent git commits into `content/knowledge_base.json` using `tool/sync_knowledge_base.dart`.
+`.github/workflows/update-knowledge-base.yml` validates all `content/` files, compiles `content/knowledge_base.json`, and pushes the snapshot on `main` when these GitHub repository secrets are configured:
 
-Configure these repository secrets in GitHub to enable automatic pushes on `main`:
 - `KB_API_URL`: External endpoint accepting the compiled JSON payload via HTTP `POST`
-- `KB_API_KEY` *(optional)*: Bearer token sent in the `Authorization` header
-
-Run locally to preview the generated snapshot:
-
-```bash
-dart run tool/sync_knowledge_base.dart --dry-run
-```
+- `KB_API_KEY` *(optional)*: Bearer token sent in the `Authorization` header (kept strictly server-side in GitHub Actions)

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import '../data/mock_site_data.dart';
+import '../data/site_content_scope.dart';
 import '../theme/app_theme.dart';
 import '../widgets/chat_box.dart';
 import '../widgets/links_modal.dart';
@@ -18,6 +18,7 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
+    final profile = SiteContentScope.of(context).profile;
     final screenWidth = MediaQuery.sizeOf(context).width;
     final horizontalPad = screenWidth < 600 ? 16.0 : 32.0;
 
@@ -49,10 +50,10 @@ class _HomePageState extends State<HomePage> {
                     : Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Text(
-                            MockSiteData.ownerName,
+                          Text(
+                            profile.ownerName,
                             textAlign: TextAlign.center,
-                            style: TextStyle(
+                            style: const TextStyle(
                               fontSize: 36,
                               fontWeight: FontWeight.w500,
                               letterSpacing: -0.3,
@@ -60,10 +61,10 @@ class _HomePageState extends State<HomePage> {
                             ),
                           ),
                           const SizedBox(height: 6),
-                          const Text(
-                            MockSiteData.ownerTagline,
+                          Text(
+                            profile.ownerTagline,
                             textAlign: TextAlign.center,
-                            style: TextStyle(
+                            style: const TextStyle(
                               fontSize: 22,
                               fontWeight: FontWeight.w400,
                               color: AppColors.textPrimary,
