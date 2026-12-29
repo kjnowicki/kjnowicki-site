@@ -1,0 +1,95 @@
+name: Deploy via FTP
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Simulate FTP sync without modifying files on the server'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-ftp-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build & deploy Flutter Web via FTP
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Validate FTP configuration
+        shell: bash
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_SERVER_DIR: ${{ vars.FTP_SERVER_DIR || secrets.FTP_SERVER_DIR || './' }}
+        run: |
+          missing=()
+          if [ -z "$FTP_SERVER" ]; then missing+=("FTP_SERVER"); fi
+          if [ -z "$FTP_USERNAME" ]; then missing+=("FTP_USERNAME"); fi
+          if [ -z "$FTP_PASSWORD" ]; then missing+=("FTP_PASSWORD"); fi
+          if [ "${#missing[@]}" -gt 0 ]; then
+            echo "::error::Missing required GitHub repository secrets: ${missing[*]}"
+            exit 1
+          fi
+
+          if [[ "$FTP_SERVER_DIR" != */ ]]; then
+            echo "::error::FTP_SERVER_DIR must end with a trailing slash (e.g. './' or 'public_html/')."
+            exit 1
+          fi
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 25
+
+      - name: Setup Flutter SDK
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Validate content schema and zero-mock guard
+        run: dart run tool/validate_content.dart
+
+      - name: Compile knowledge base snapshot (dry-run)
+        run: dart run tool/sync_knowledge_base.dart --dry-run
+
+      - name: Build Flutter Web release bundle
+        shell: bash
+        env:
+          CHAT_API_URL: ${{ vars.CHAT_API_URL || secrets.CHAT_API_URL }}
+        run: |
+          if [ -n "$CHAT_API_URL" ]; then
+            flutter build web --release --dart-define="CHAT_API_URL=$CHAT_API_URL"
+          else
+            flutter build web --release
+          fi
+
+      - name: Deploy build/web to FTP server
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.6
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
+          port: ${{ vars.FTP_PORT || '21' }}
+          local-dir: ./build/web/
+          server-dir: ${{ vars.FTP_SERVER_DIR || secrets.FTP_SERVER_DIR || './' }}
+          dry-run: ${{ inputs.dry_run || false }}
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.last_build_id

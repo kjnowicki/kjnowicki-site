@@ -58,3 +58,28 @@ Run the release script and upload the generated `build/web/` contents (including
 
 - `KB_API_URL`: External endpoint accepting the compiled JSON payload via HTTP `POST`
 - `KB_API_KEY` *(optional)*: Bearer token sent in the `Authorization` header (kept strictly server-side in GitHub Actions)
+
+## CI / CD Workflows
+
+### Build and Test (`.github/workflows/build-and-test.yml`)
+
+Runs on every pull request to `main`, every push to `main`, and on manual dispatch. It validates `content/`, compiles `content/knowledge_base.json` in dry-run mode, runs `flutter analyze`, runs `flutter test`, and verifies `flutter build web --release`.
+
+To enforce it before merging PRs, add **`Build and Test`** as a required status check in GitHub under **Settings -> Branches** (or **Rules -> Rulesets**) for `main`.
+
+### Deploy via FTP (`.github/workflows/deploy-ftp.yml`)
+
+Runs on pushes to `main` and manual dispatch (with an optional `dry_run` toggle). It validates content, compiles `content/knowledge_base.json`, builds the Flutter Web release bundle, and syncs `build/web/` (including `.htaccess`) to the remote server.
+
+Configure these GitHub repository **Secrets** (Settings -> Secrets and variables -> Actions -> Secrets):
+
+- `FTP_SERVER`: FTP/FTPS hostname (e.g., `ftp.example.com`)
+- `FTP_USERNAME`: FTP account username
+- `FTP_PASSWORD`: FTP account password
+
+Optional GitHub repository **Variables** (or Secrets where noted):
+
+- `FTP_SERVER_DIR` *(default: `./`)*: Remote target directory; must end with a trailing slash (e.g., `public_html/`)
+- `FTP_PROTOCOL` *(default: `ftps`)*: Transfer protocol (`ftps`, `ftp`, or `ftps-legacy`)
+- `FTP_PORT` *(default: `21`)*: FTP server port
+- `CHAT_API_URL` *(optional, variable or secret)*: Passed as `--dart-define=CHAT_API_URL=...` during the release build
