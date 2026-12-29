@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../data/site_content_repository.dart';
 import '../data/site_content_scope.dart';
 import '../models/site_models.dart';
@@ -9,11 +10,12 @@ import 'stroked_text.dart';
 import 'subpage_link_tooltip.dart';
 
 /// Interactive chat box shown on the Home page:
-/// - Suggests curated queries dynamically as the user types (no AI required)
-/// - On submit: expands upward (keeping the bottom navigation hub visible) and
-///   streams a response from [ChatApiService] (Live AI or real Local Site KB)
-/// - Renders clickable subpage links (`projects/...`, `articles/...`, etc.)
-///   that open a preview tooltip with page description + "Open in new page"
+/// - Displays a constant-length suggestion list (5 on Home, 3 in expanded chat)
+///   with matching queries first followed by general suggestions so the layout
+///   never shifts while typing.
+/// - On submit or re-expand: opens at the latest message in the conversation.
+/// - Renders clickable internal subpage chips (`projects/...`, `articles/...`)
+///   AND clickable external links (`https://...`, `mailto:...`, `[label](url)`).
 class ChatBox extends StatefulWidget {
   const ChatBox({
     super.key,
@@ -25,6 +27,9 @@ class ChatBox extends StatefulWidget {
   final bool isExpanded;
   final ValueChanged<bool> onExpandedChanged;
   final ChatApiService? apiService;
+
+  static const int compactSuggestionCount = 5;
+  static const int expandedSuggestionCount = 3;
 
   @override
   State<ChatBox> createState() => _ChatBoxState();
@@ -40,7 +45,9 @@ class _ChatBoxState extends State<ChatBox> {
   final ScrollController _scrollController = ScrollController();
 
   final List<ChatMessage> _messages = [];
-  List<PredefinedQuery> _suggestions = const [];
+  List<PredefinedQuery> _compactSuggestions = const [];
+  List<PredefinedQuery> _expandedSuggestions = const [];
+  int _matchedCount = 0;
   StreamSubscription<ChatResponseResult>? _streamSub;
   bool _isLoading = false;
 
@@ -56,7 +63,7 @@ class _ChatBoxState extends State<ChatBox> {
     final content = SiteContentScope.of(context);
     if (!identical(_content, content)) {
       _content = content;
-      _suggestions = content.suggestQueries(_inputController.text);
+      _refreshSuggestions(content, _inputController.text);
       if (_ownsApiService) {
         _apiService?.dispose();
       }
@@ -67,6 +74,15 @@ class _ChatBoxState extends State<ChatBox> {
         _ownsApiService = true;
         _apiService = ChatApiService(content: content);
       }
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant ChatBox oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // When re-expanding a collapsed conversation, jump directly to the latest entry.
+    if (!oldWidget.isExpanded && widget.isExpanded && _messages.isNotEmpty) {
+      _jumpToBottom();
     }
   }
 
@@ -84,23 +100,48 @@ class _ChatBoxState extends State<ChatBox> {
     super.dispose();
   }
 
+  void _refreshSuggestions(SiteContentRepository content, String input) {
+    final compactRes = content.suggestQueriesWithMeta(
+      input,
+      count: ChatBox.compactSuggestionCount,
+    );
+    final expandedRes = content.suggestQueriesWithMeta(
+      input,
+      count: ChatBox.expandedSuggestionCount,
+    );
+    _compactSuggestions = compactRes.items;
+    _expandedSuggestions = expandedRes.items;
+    _matchedCount = compactRes.matchedCount;
+  }
+
   void _onInputChanged() {
     final content = _content;
     if (content == null) return;
     setState(() {
-      _suggestions = content.suggestQueries(_inputController.text);
+      _refreshSuggestions(content, _inputController.text);
+    });
+  }
+
+  void _jumpToBottom() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scrollController.hasClients) return;
+      _scrollController.jumpTo(_scrollController.position.maxScrollExtent);
+      // Re-sync one frame later in case lazy ListView children expanded extent.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || !_scrollController.hasClients) return;
+        _scrollController.jumpTo(_scrollController.position.maxScrollExtent);
+      });
     });
   }
 
   void _scrollToBottom() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_scrollController.hasClients) {
-        _scrollController.animateTo(
-          _scrollController.position.maxScrollExtent,
-          duration: const Duration(milliseconds: 180),
-          curve: Curves.easeOut,
-        );
-      }
+      if (!mounted || !_scrollController.hasClients) return;
+      _scrollController.animateTo(
+        _scrollController.position.maxScrollExtent,
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOut,
+      );
     });
   }
 
@@ -111,6 +152,7 @@ class _ChatBoxState extends State<ChatBox> {
 
     SubpageLinkTooltip.dismiss();
     await _streamSub?.cancel();
+    if (!mounted) return;
 
     final now = DateTime.now();
     final userMsg = ChatMessage(
@@ -188,6 +230,8 @@ class _ChatBoxState extends State<ChatBox> {
   }
 
   Widget _buildCompactChat() {
+    final hasInput = _inputController.text.trim().isNotEmpty;
+
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 680),
       child: Column(
@@ -255,9 +299,11 @@ class _ChatBoxState extends State<ChatBox> {
                         ),
                       ),
                       const Spacer(),
-                      if (_inputController.text.trim().isNotEmpty)
+                      if (hasInput)
                         Text(
-                          '${_suggestions.length} matched',
+                          _matchedCount > 0
+                              ? '$_matchedCount matched'
+                              : 'Press Enter to ask directly',
                           style: const TextStyle(
                             fontSize: 12,
                             color: AppColors.textMuted,
@@ -267,31 +313,19 @@ class _ChatBoxState extends State<ChatBox> {
                   ),
                 ),
                 const Divider(height: 1, color: AppColors.borderSubtle),
-                if (_suggestions.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Text(
-                      'Press Enter to ask "${_inputController.text.trim()}" directly.',
-                      style: const TextStyle(
-                        fontSize: 14,
-                        color: AppColors.textMuted,
-                      ),
-                    ),
-                  )
-                else
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        for (final item in _suggestions)
-                          _SuggestionRow(
-                            question: item.question,
-                            onTap: () => _submitQuery(item.question),
-                          ),
-                      ],
-                    ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (final item in _compactSuggestions)
+                        _SuggestionRow(
+                          question: item.question,
+                          onTap: () => _submitQuery(item.question),
+                        ),
+                    ],
                   ),
+                ),
               ],
             ),
           ),
@@ -302,7 +336,8 @@ class _ChatBoxState extends State<ChatBox> {
 
   Widget _buildExpandedChat() {
     final showTypingSuggestions =
-        _inputController.text.trim().isNotEmpty && _suggestions.isNotEmpty;
+        _inputController.text.trim().isNotEmpty &&
+            _expandedSuggestions.isNotEmpty;
     final hasExternal = _apiService?.hasExternalEndpoint ?? false;
 
     return ConstrainedBox(
@@ -396,6 +431,7 @@ class _ChatBoxState extends State<ChatBox> {
             ),
             Expanded(
               child: ListView.separated(
+                key: const Key('chat_message_list'),
                 controller: _scrollController,
                 padding: const EdgeInsets.all(18),
                 itemCount: _messages.length,
@@ -407,6 +443,7 @@ class _ChatBoxState extends State<ChatBox> {
             ),
             if (showTypingSuggestions)
               Container(
+                key: const Key('expanded_suggestions_panel'),
                 width: double.infinity,
                 decoration: const BoxDecoration(
                   color: AppColors.background,
@@ -418,7 +455,7 @@ class _ChatBoxState extends State<ChatBox> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    for (final item in _suggestions.take(3))
+                    for (final item in _expandedSuggestions)
                       _SuggestionRow(
                         question: item.question,
                         compact: true,
@@ -572,6 +609,8 @@ class _SuggestionRowState extends State<_SuggestionRow> {
               Expanded(
                 child: Text(
                   widget.question,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: widget.compact ? 14 : 16,
                     color: _hovered
@@ -664,9 +703,11 @@ class _ChatBubble extends StatelessWidget {
   }
 }
 
-/// Parses markdown subpage links `[Label](projects/foo)` as well as raw
-/// subpage paths `projects/foo` or `articles/bar` into interactive chips that
-/// trigger [SubpageLinkTooltip] instead of navigating immediately.
+/// Parses internal subpage links (`[Label](projects/foo)` and raw
+/// `projects/foo` / `articles/bar`) into interactive chips that trigger
+/// [SubpageLinkTooltip], AND external links (`[Label](https://...)`,
+/// `[Label](mailto:...)`, bare `https://...` / `mailto:...`) into clickable
+/// external links that open in a new tab / mail client.
 class _RichResponseText extends StatelessWidget {
   const _RichResponseText({
     required this.text,
@@ -677,7 +718,13 @@ class _RichResponseText extends StatelessWidget {
   final bool isStreaming;
 
   static final RegExp _tokenRegex = RegExp(
+    // 1,2: Internal markdown subpage link [Label](projects/foo)
     r'\[([^\]]+)\]\((/?(?:projects|articles|career|about|history|blog)(?:/[a-zA-Z0-9_-]+)?)\)'
+    // 3,4: External markdown link [Label](https://... or mailto:...)
+    r'|\[([^\]]+)\]\(((?:https?://|mailto:)[^)\s]+)\)'
+    // 5: Bare external URL or mailto link
+    r'|((?:https?://|mailto:)[^\s<>()\]]+)'
+    // 6: Raw internal subpage path projects/foo or articles/bar
     r'|(?<!\()(?<!/)\b((?:projects|articles)/[a-zA-Z0-9_-]+)\b',
   );
 
@@ -692,30 +739,61 @@ class _RichResponseText extends StatelessWidget {
         spans.add(TextSpan(text: text.substring(lastIndex, match.start)));
       }
 
-      final markdownLabel = match.group(1);
-      final markdownPath = match.group(2);
-      final rawPath = match.group(3);
+      final internalMdLabel = match.group(1);
+      final internalMdPath = match.group(2);
+      final externalMdLabel = match.group(3);
+      final externalMdUrl = match.group(4);
+      final bareExternalUrl = match.group(5);
+      final rawInternalPath = match.group(6);
 
-      final path = (markdownPath ?? rawPath ?? '').trim();
-      final label = (markdownLabel ?? path).trim();
+      if (internalMdPath != null || rawInternalPath != null) {
+        final path = (internalMdPath ?? rawInternalPath ?? '').trim();
+        final label = (internalMdLabel ?? path).trim();
 
-      final preview = content.findSubpagePreview(path) ??
-          SubpagePreview(
-            path: path,
-            title: label,
-            description: 'Explore this section of the portfolio.',
-            section: SiteSectionStyle.fromLocation('/$path'),
-          );
+        final preview = content.findSubpagePreview(path) ??
+            SubpagePreview(
+              path: path,
+              title: label,
+              description: 'Explore this section of the portfolio.',
+              section: SiteSectionStyle.fromLocation('/$path'),
+            );
 
-      spans.add(
-        WidgetSpan(
-          alignment: PlaceholderAlignment.middle,
-          child: _InlineSubpageChip(
-            label: label,
-            preview: preview,
+        spans.add(
+          WidgetSpan(
+            alignment: PlaceholderAlignment.middle,
+            child: _InlineSubpageChip(
+              label: label,
+              preview: preview,
+            ),
           ),
-        ),
-      );
+        );
+      } else if (externalMdUrl != null || bareExternalUrl != null) {
+        var url = (externalMdUrl ?? bareExternalUrl ?? '').trim();
+        var trailingPunctuation = '';
+        if (bareExternalUrl != null) {
+          final punctMatch = RegExp(r'[.,;:!?]+$').firstMatch(url);
+          if (punctMatch != null) {
+            trailingPunctuation = punctMatch.group(0)!;
+            url = url.substring(0, punctMatch.start);
+          }
+        }
+        final displayLabel = externalMdLabel?.trim() ??
+            (url.startsWith('mailto:') ? url.substring('mailto:'.length) : url);
+
+        spans.add(
+          WidgetSpan(
+            alignment: PlaceholderAlignment.baseline,
+            baseline: TextBaseline.alphabetic,
+            child: _InlineExternalLink(
+              label: displayLabel,
+              url: url,
+            ),
+          ),
+        );
+        if (trailingPunctuation.isNotEmpty) {
+          spans.add(TextSpan(text: trailingPunctuation));
+        }
+      }
 
       lastIndex = match.end;
     }
@@ -741,6 +819,65 @@ class _RichResponseText extends StatelessWidget {
           color: AppColors.textPrimary,
         ),
         children: spans,
+      ),
+    );
+  }
+}
+
+class _InlineExternalLink extends StatefulWidget {
+  const _InlineExternalLink({
+    required this.label,
+    required this.url,
+  });
+
+  final String label;
+  final String url;
+
+  @override
+  State<_InlineExternalLink> createState() => _InlineExternalLinkState();
+}
+
+class _InlineExternalLinkState extends State<_InlineExternalLink> {
+  bool _hovered = false;
+
+  Future<void> _open() async {
+    final uri = Uri.tryParse(widget.url);
+    if (uri == null) return;
+    await launchUrl(
+      uri,
+      mode: LaunchMode.externalApplication,
+      webOnlyWindowName: '_blank',
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final color = _hovered
+        ? Colors.white
+        : Color.lerp(AppColors.blueBorder, Colors.white, 0.45)!;
+
+    return Semantics(
+      link: true,
+      label: widget.label,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => _hovered = true),
+        onExit: (_) => setState(() => _hovered = false),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: _open,
+          child: Text(
+            widget.label,
+            style: TextStyle(
+              fontSize: 15,
+              height: 1.55,
+              color: color,
+              decoration: TextDecoration.underline,
+              decorationColor: color,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ),
       ),
     );
   }

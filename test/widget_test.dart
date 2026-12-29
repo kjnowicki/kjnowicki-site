@@ -328,4 +328,75 @@ void main() {
 
     await mouse.removePointer();
   });
+
+  testWidgets(
+      'Chat keeps constant suggestion counts (5 home / 3 expanded), renders clickable external links, and scrolls to bottom on re-expand',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final router = createAppRouter();
+    await tester.pumpWidget(KjNowickiApp(content: realContent, router: router));
+    await tester.pumpAndSettle();
+
+    // Compact Home shows exactly 5 suggestions initially and still 5 when typing unmatched text
+    expect(find.byIcon(Icons.chevron_right_rounded), findsNWidgets(6)); // 1 prompt '>' + 5 rows
+    await tester.enterText(find.byType(TextField), 'zzzzzzunmatched');
+    await tester.pump();
+    expect(find.byIcon(Icons.chevron_right_rounded), findsNWidgets(6));
+    expect(find.text('Press Enter to ask directly'), findsOneWidget);
+
+    // Ask for links so external URLs are printed and rendered as clickable links
+    await tester.enterText(find.byType(TextField), 'Where can I find your profiles and live apps?');
+    await tester.testTextInput.receiveAction(TextInputAction.send);
+    await tester.pumpAndSettle();
+
+    // External URLs rendered as clickable link widgets (not plain dead text)
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is Semantics && w.properties.link == true,
+      ),
+      findsWidgets,
+    );
+
+    // Typing in expanded mode shows exactly 3 suggestions
+    await tester.enterText(find.byType(TextField), 'ibm');
+    await tester.pump();
+    final expandedPanel = find.byKey(const Key('expanded_suggestions_panel'));
+    expect(expandedPanel, findsOneWidget);
+    expect(
+      find.descendant(
+        of: expandedPanel,
+        matching: find.byIcon(Icons.chevron_right_rounded),
+      ),
+      findsNWidgets(3),
+    );
+
+    // Submit several messages so the chat ListView becomes scrollable
+    await tester.tap(find.text('Show me your CV and IBM experience'));
+    await tester.pump();
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'How do you work under pressure?');
+    await tester.tap(find.byTooltip('Submit query'));
+    await tester.pump();
+    await tester.pumpAndSettle();
+
+    // Collapse then re-expand: scroll position must jump to latest entry (bottom)
+    await tester.tap(find.text('Collapse'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Expand conversation'));
+    await tester.pumpAndSettle();
+
+    final listView = tester.widget<ListView>(
+      find.byKey(const Key('chat_message_list')),
+    );
+    final controller = listView.controller!;
+    expect(controller.position.maxScrollExtent, greaterThan(0));
+    expect(
+      controller.offset,
+      closeTo(controller.position.maxScrollExtent, 2.0),
+    );
+  });
 }

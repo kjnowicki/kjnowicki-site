@@ -204,18 +204,19 @@ Future<void> main(List<String> args) async {
       addTags(roleTags);
 
       final bodyLines = <String>[
-        '$role at $company ($period${location.isNotEmpty ? ', $location' : ''})',
         if (summary.isNotEmpty) summary,
         if (achievements.isNotEmpty)
           'Achievements:\n${achievements.map((a) => '- $a').join('\n')}',
         if (skills.isNotEmpty) 'Skills: ${skills.join(', ')}',
       ];
 
+      final periodWithLocation =
+          location.isNotEmpty ? '$period, $location' : period;
       documents.add({
         'id': 'career:role-$i',
         'path': 'career',
         'section': 'career',
-        'title': '$role — $company ($period)',
+        'title': '$role — $company ($periodWithLocation)',
         'summary': summary,
         'body': bodyLines.join('\n\n'),
         'tags': roleTags.toSet().toList()..sort(),
@@ -314,12 +315,13 @@ Future<void> main(List<String> args) async {
     addTags(projectTags);
 
     final bodyParts = <String>[
-      '$title ($status, $year): $shortDescription',
       if (overview.isNotEmpty) overview,
       if (highlights.isNotEmpty)
         'Key outcomes:\n${highlights.map((h) => '- $h').join('\n')}',
       if (architectureNotes.isNotEmpty) 'Architecture: $architectureNotes',
       if (mdContent.isNotEmpty) mdContent,
+      if (status.isNotEmpty || year.isNotEmpty)
+        'Status: ${[status, year].where((s) => s.isNotEmpty).join(' • ')}',
       if (techStack.isNotEmpty) 'Tech stack: ${techStack.join(', ')}',
       if (repoUrl.isNotEmpty) 'Repository: $repoUrl',
     ];
@@ -382,7 +384,7 @@ Future<void> main(List<String> args) async {
     addTags(articleTags);
 
     final bodyParts = <String>[
-      '$title ($publishedDate, $readTime): $summary',
+      if (readTime.isNotEmpty) 'Reading time: $readTime',
       if (mdContent.isNotEmpty) mdContent,
       if (sectionsText.isNotEmpty) sectionsText,
     ];
@@ -427,17 +429,19 @@ Future<void> main(List<String> args) async {
     ];
     addTags(entryTags);
 
+    final historyHeader = category.isNotEmpty
+        ? '$date · $category — $title'
+        : '$date — $title';
     documents.add({
       'id': 'history:$id',
       'path': (relatedPath != null && relatedPath.isNotEmpty)
           ? relatedPath
           : 'history',
       'section': 'history',
-      'title': '$title ($date)',
+      'title': historyHeader,
       'summary': summary,
       'body': [
-        '$date [$category] $title',
-        summary,
+        if (summary.isNotEmpty) summary,
         if (details.isNotEmpty) details,
       ].join('\n\n'),
       'tags': entryTags.toSet().toList()..sort(),

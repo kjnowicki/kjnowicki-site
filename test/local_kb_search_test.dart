@@ -25,13 +25,41 @@ void main() {
       expect(answer.toLowerCase(), isNot(contains('mock')));
     });
 
-    test('returns real IBM & JUnit 5 experience when asked about IBM career',
+    test('returns real IBM & JUnit 5 experience without duplicate header lines',
         () {
       final service = LocalKbSearchService(content);
       final answer = service.answer('Show me your IBM experience and JUnit 5');
 
       expect(answer, contains('IBM'));
       expect(answer, contains('(career)'));
+      expect(answer, isNot(contains('QA Tech Lead at IBM')));
+      final nonEmptyLines = answer
+          .split('\n')
+          .map((l) => l.trim())
+          .where((l) => l.isNotEmpty)
+          .toList();
+      expect(nonEmptyLines.length, greaterThanOrEqualTo(2));
+      expect(nonEmptyLines[0], startsWith('QA Tech Lead — IBM'));
+      expect(nonEmptyLines[1], startsWith('Leading structural quality'));
+    });
+
+    test('suggestQueries always keeps constant length with matched items first',
+        () {
+      final emptyCompact = content.suggestQueries('', count: 5);
+      expect(emptyCompact.length, 5);
+
+      final matchedCompact = content.suggestQueriesWithMeta('predictball', count: 5);
+      expect(matchedCompact.items.length, 5);
+      expect(matchedCompact.matchedCount, greaterThan(0));
+      expect(matchedCompact.items.first.question, contains('PredictBall'));
+
+      final noMatchCompact = content.suggestQueriesWithMeta('zzzznotfound', count: 5);
+      expect(noMatchCompact.items.length, 5);
+      expect(noMatchCompact.matchedCount, 0);
+
+      final expandedMatch = content.suggestQueriesWithMeta('ibm', count: 3);
+      expect(expandedMatch.items.length, 3);
+      expect(expandedMatch.items.first.question, contains('IBM'));
     });
 
     test('returns real pressure perspective when asked about working under pressure',

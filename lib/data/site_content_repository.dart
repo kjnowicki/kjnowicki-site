@@ -212,13 +212,30 @@ class SiteContentRepository {
     }
   }
 
-  /// Filters active predefined queries locally without AI.
-  List<PredefinedQuery> suggestQueries(String input) {
+  /// Returns a fixed-length list of [count] suggestions (up to total active
+  /// queries) so the UI never jumps vertically while typing: matching queries
+  /// appear first, followed by general suggestions to fill the remaining slots.
+  ({List<PredefinedQuery> items, int matchedCount}) suggestQueriesWithMeta(
+    String input, {
+    int count = 5,
+  }) {
     final available = activePredefinedQueries;
+    if (available.isEmpty || count <= 0) {
+      return (items: const [], matchedCount: 0);
+    }
+
+    // General fallback order: featured first, then remaining active queries.
+    final generalOrder = <PredefinedQuery>[
+      ...available.where((q) => q.featured),
+      ...available.where((q) => !q.featured),
+    ];
+
     final query = input.trim().toLowerCase();
     if (query.isEmpty) {
-      final featured = available.where((q) => q.featured).toList();
-      return featured.isNotEmpty ? featured : available.take(4).toList();
+      return (
+        items: generalOrder.take(count).toList(),
+        matchedCount: 0,
+      );
     }
 
     final tokens = query
@@ -254,7 +271,26 @@ class SiteContentRepository {
     }
 
     scored.sort((a, b) => b.$2.compareTo(a.$2));
-    return scored.map((e) => e.$1).take(5).toList();
+    final matched = scored.map((e) => e.$1).toList();
+
+    final combined = <PredefinedQuery>[];
+    final seenQuestions = <String>{};
+    for (final item in [...matched, ...generalOrder]) {
+      if (seenQuestions.add(item.question)) {
+        combined.add(item);
+        if (combined.length >= count) break;
+      }
+    }
+
+    return (
+      items: combined,
+      matchedCount: matched.length,
+    );
+  }
+
+  /// Convenience wrapper returning the fixed-length suggestion list.
+  List<PredefinedQuery> suggestQueries(String input, {int count = 5}) {
+    return suggestQueriesWithMeta(input, count: count).items;
   }
 
   static Future<Map<String, dynamic>> _loadJsonMap(
